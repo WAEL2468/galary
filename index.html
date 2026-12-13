@@ -1,0 +1,3060 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0B1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="أثر جاليري" />
+  <title>أثر جاليري | Athar Gallery — هدايا تترك أثراً لا يُنسى</title>
+
+  <!-- Google Fonts: Cairo & Amiri for authentic Arabic calligraphy & modern UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Three.js & OrbitControls -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'sans-serif'],
+            serif: ['Amiri', 'serif'],
+          },
+          colors: {
+            brand: {
+              dark: '#0B1120',
+              navy: '#131C31',
+              card: '#1A253C',
+              gold: '#D4AF37',
+              goldLight: '#F3E5AB',
+              goldDark: '#AA821A',
+              ivory: '#FAF8F5',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #0B1120;
+      color: #F8FAFC;
+      font-family: 'Cairo', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Gold shimmer gradient */
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #F3E5AB 0%, #D4AF37 50%, #AA821A 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .gold-gradient-bg {
+      background: linear-gradient(135deg, #E5C158 0%, #D4AF37 55%, #B0871E 100%);
+    }
+
+    /* Product Card 3D Hover & Glassmorphism */
+    .product-card {
+      background: linear-gradient(180deg, rgba(26, 37, 60, 0.9) 0%, rgba(15, 23, 42, 0.98) 100%);
+      border: 1px solid rgba(212, 175, 55, 0.18);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+    }
+
+    .product-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(212, 175, 55, 0.65);
+      box-shadow: 0 20px 40px -15px rgba(212, 175, 55, 0.22);
+    }
+
+    /* 3D Badge pulse */
+    @keyframes floatBadge {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+    .badge-3d {
+      animation: floatBadge 2.8s ease-in-out infinite;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0B1120;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #D4AF37;
+    }
+
+    /* Hide scrollbar for category pills on mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Canvas container inside 3D Studio */
+    #threeCanvasContainer canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      outline: none;
+      cursor: grab;
+    }
+    #threeCanvasContainer canvas:active {
+      cursor: grabbing;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-brand-gold selection:text-brand-dark">
+
+  <!-- Top Navbar -->
+  <header class="sticky top-0 z-40 bg-brand-dark/90 backdrop-blur-md border-b border-brand-gold/20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 py-3 flex items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <a href="#" class="flex items-center gap-3 group">
+        <div class="w-11 h-11 rounded-2xl gold-gradient-bg flex items-center justify-center text-brand-dark shadow-lg shadow-brand-gold/25 group-hover:scale-105 transition-transform">
+          <i class="fa-solid fa-feather-pointed text-xl"></i>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight gold-gradient-text leading-none">
+            أثر جاليري
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-400 mt-1">Athar Gallery • هدايا تترك أثراً</p>
+        </div>
+      </a>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Install Mobile App (PWA) Button -->
+        <button id="installAppBtn" onclick="triggerInstallApp()" class="px-3 py-2 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/35 border border-indigo-400/50 text-indigo-200 text-xs sm:text-sm font-bold flex items-center gap-2 transition" title="تثبيت الموقع كتطبيق على الموبايل">
+          <i class="fa-solid fa-mobile-screen-button text-indigo-300"></i>
+          <span>تثبيت التطبيق</span>
+        </button>
+
+        <!-- Bulk / Multi-Image Gallery Loader Button -->
+        <button onclick="openBulkImageModal()" class="px-3 py-2 rounded-xl bg-brand-gold/15 hover:bg-brand-gold/25 border border-brand-gold/50 text-brand-goldLight text-xs sm:text-sm font-bold flex items-center gap-2 transition" title="إضافة أو عرض صور المنتجات من جهازك">
+          <i class="fa-solid fa-images text-brand-gold"></i>
+          <span class="hidden sm:inline">صور المنتجات</span>
+          <span id="loadedPhotosBadge" class="px-1.5 py-0.5 rounded-md bg-brand-gold text-brand-dark text-[11px] font-black">0</span>
+        </button>
+
+        <!-- Price Manager Toggle -->
+        <button onclick="openPriceManager()" class="px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-sm font-semibold flex items-center gap-2 transition" title="إدارة الأسعار لصاحب المتجر">
+          <i class="fa-solid fa-tags text-brand-gold"></i>
+          <span class="hidden sm:inline">إدارة الأسعار</span>
+        </button>
+
+        <!-- Direct Call -->
+        <a href="tel:01153446099" class="w-10 h-10 sm:w-auto sm:px-3.5 sm:py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-100 flex items-center justify-center gap-2 text-sm font-semibold transition">
+          <i class="fa-solid fa-phone text-brand-gold"></i>
+          <span class="hidden md:inline" dir="ltr">01153446099</span>
+        </a>
+
+        <!-- Direct WhatsApp -->
+        <a href="https://wa.me/201153446099?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%A3%D8%AB%D8%B1%20%D8%AC%D8%A7%D9%84%D9%8A%D8%B1%D9%8A%D8%8C%20%D8%AD%D8%A7%D8%A8%D8%A8%20%D8%A3%D8%B3%D8%AA%D9%81%D8%B3%D8%B1%20%D8%B9%D9%86%20%D8%A7%D9%84%D9%87%D8%AF%D8%A7%D9%8A%D8%A7%20%D8%A7%D9%84%D9%85%D8%AE%D8%B5%D8%B5%D8%A9" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold flex items-center gap-2 shadow-lg shadow-emerald-900/40 transition">
+          <i class="fa-brands fa-whatsapp text-lg"></i>
+          <span>تواصل واتساب</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="relative overflow-hidden py-10 sm:py-16 px-4 sm:px-6 lg:px-8 border-b border-slate-800/80">
+    <!-- Decorative Radial Glow -->
+    <div class="absolute -top-24 right-1/4 w-96 h-96 bg-brand-gold/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-24 left-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
+      <div class="lg:col-span-7 text-center lg:text-right space-y-5">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-gold/10 border border-brand-gold/30 text-brand-goldLight text-xs sm:text-sm font-semibold">
+          <i class="fa-solid fa-cube text-brand-gold"></i>
+          <span>أول معرض هدايا تفاعلي بتقنية العرض ثلاثي الأبعاد 3D</span>
+        </div>
+
+        <h2 class="text-3xl sm:text-5xl font-black leading-tight text-white">
+          صمّم هديتك وشوفها <span class="gold-gradient-text">3D من كل الزوايا</span> قبل ما تطلبها
+        </h2>
+
+        <p class="text-slate-300 text-sm sm:text-lg max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+          اختر من بين أرقى التابلوهات، المحافظ الجلد المحفورة بالليزر، ميداليات الكابلز، الثيرموس الحراري، سلاسل اللوكيت بالصور، وهدايا المواليد. اضغط على أي قطعة لتدويرها 360° وكتابة اسمك عليها مباشرة!
+        </p>
+
+        <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2">
+          <a href="#catalogSection" class="px-6 py-3.5 rounded-2xl gold-gradient-bg text-brand-dark font-extrabold text-sm sm:text-base shadow-xl shadow-brand-gold/20 hover:brightness-110 transition flex items-center gap-2">
+            <i class="fa-solid fa-vr-cardboard"></i>
+            <span>تصفح المعرض وجرّب الـ 3D</span>
+          </a>
+          <button onclick="open3DStudio('locket_sanad')" class="px-5 py-3.5 rounded-2xl bg-slate-800/90 hover:bg-slate-700 border border-brand-gold/40 text-brand-goldLight font-bold text-sm sm:text-base transition flex items-center gap-2">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span>جرّب فتح دلاية اللوكيت 3D</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Interactive Mini Showcase Preview Card -->
+      <div class="lg:col-span-5">
+        <div onclick="open3DStudio('frame_nikah')" class="cursor-pointer group relative rounded-3xl p-5 bg-gradient-to-br from-slate-800/90 to-slate-900 border border-brand-gold/30 shadow-2xl hover:border-brand-gold transition">
+          <div class="flex items-center justify-between mb-3">
+            <span class="px-3 py-1 rounded-full bg-brand-gold text-brand-dark text-xs font-extrabold flex items-center gap-1.5">
+              <i class="fa-solid fa-rotate"></i> اضغط للمعاينة 3D
+            </span>
+            <span class="text-xs text-slate-400">تخصيص بالأسماء والتاريخ</span>
+          </div>
+          <div id="heroPreviewArt" class="w-full h-56 sm:h-64 rounded-2xl overflow-hidden bg-slate-950 flex items-center justify-center relative">
+            <!-- Populated via JS -->
+          </div>
+          <div class="mt-4 flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-white text-base sm:text-lg">برواز عقد القران الملكي</h3>
+              <p class="text-xs text-slate-400">وَخَلَقْنَاكُمْ أَزْوَاجًا • بالأسماء وبصمة القلب</p>
+            </div>
+            <span class="w-10 h-10 rounded-xl bg-brand-gold/15 text-brand-gold flex items-center justify-center group-hover:bg-brand-gold group-hover:text-brand-dark transition">
+              <i class="fa-solid fa-cube text-lg"></i>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Catalog Section -->
+  <main id="catalogSection" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
+
+    <!-- Search & Filter Bar -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+      <!-- Category Filter Pills -->
+      <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <!-- Generated dynamically -->
+      </div>
+
+      <!-- Search Input -->
+      <div class="relative w-full md:w-72 shrink-0">
+        <input type="text" id="searchInput" oninput="filterProducts()" placeholder="ابحث عن تابلوه، محفظة، ميدالية..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-brand-gold focus:outline-none text-sm text-white placeholder-slate-400" />
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+      </div>
+    </div>
+
+    <!-- Products Count & Hint -->
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-6 text-xs sm:text-sm text-slate-400">
+      <p>عرض <span id="visibleCount" class="text-brand-gold font-bold">0</span> تصميم • <span id="realPhotosStatusText" class="text-emerald-400 font-semibold">0 صورة حقيقية مفعّلة من جهازك</span></p>
+      <div class="flex items-center gap-3">
+        <button onclick="openBulkImageModal()" class="text-brand-gold hover:underline font-bold flex items-center gap-1.5">
+          <i class="fa-solid fa-folder-plus"></i>
+          <span>إضافة / عرض صور المنتجات من جهازك</span>
+        </button>
+        <span class="hidden md:flex items-center gap-1.5 text-brand-goldLight">
+          <i class="fa-solid fa-hand-pointer"></i>
+          <span>اضغط على أي منتج لفتحه في استوديو الـ 3D</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Products Grid -->
+    <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      <!-- Populated dynamically -->
+    </div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden text-center py-16 px-4 bg-slate-900/60 rounded-3xl border border-slate-800">
+      <i class="fa-solid fa-box-open text-4xl text-slate-500 mb-3"></i>
+      <h3 class="text-lg font-bold text-white">لا توجد منتجات مطابقة لبحثك</h3>
+      <p class="text-xs sm:text-sm text-slate-400 mt-1 mb-4">جرّب مسح نص البحث أو اختيار قسم آخر</p>
+      <button onclick="resetFilters()" class="px-5 py-2.5 rounded-xl gold-gradient-bg text-brand-dark font-extrabold text-xs sm:text-sm">عرض كل التصاميم</button>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-950 border-t border-slate-800/80 py-8 px-4 sm:px-6 lg:px-8 mt-12">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-right">
+      <div>
+        <h4 class="font-extrabold text-brand-gold text-lg">أثر جاليري — Athar Gallery</h4>
+        <p class="text-xs text-slate-400 mt-1">هدايا مصنوعة بحب وتُخلّد أجمل الذكريات • معاينة 3D تفاعلية</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="https://wa.me/201153446099" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold flex items-center gap-2 hover:bg-emerald-600 hover:text-white transition">
+          <i class="fa-brands fa-whatsapp text-base"></i>
+          <span dir="ltr">01153446099</span>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- 3D INTERACTIVE STUDIO MODAL (Three.js Real-time 360° Customizer)      -->
+  <!-- ===================================================================== -->
+  <div id="studioModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-5 overflow-y-auto">
+    <div class="relative w-full max-w-6xl bg-brand-navy border border-brand-gold/40 rounded-3xl shadow-2xl overflow-hidden flex flex-col lg:flex-row my-auto max-h-[95vh]">
+
+      <!-- Close Button -->
+      <button onclick="close3DStudio()" class="absolute top-4 left-4 z-30 w-10 h-10 rounded-full bg-slate-900/90 hover:bg-red-600 text-white border border-slate-700 flex items-center justify-center transition shadow-lg" title="إغلاق">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+
+      <!-- Left/Top: 3D WebGL Viewport -->
+      <div class="relative w-full lg:w-7/12 h-[340px] sm:h-[440px] lg:h-[620px] bg-gradient-to-b from-[#162038] via-[#0d1424] to-[#080c16] flex flex-col">
+        <!-- Top Overlay Controls -->
+        <div class="absolute top-4 right-4 z-20 flex flex-wrap items-center gap-2">
+          <span class="px-3 py-1.5 rounded-xl bg-black/60 backdrop-blur-md border border-brand-gold/30 text-brand-goldLight text-xs font-bold flex items-center gap-1.5">
+            <i class="fa-solid fa-cube text-brand-gold"></i>
+            <span>معاينة 3D تفاعلية</span>
+          </span>
+          <button id="autoRotateBtn" onclick="toggleAutoRotate()" class="px-3 py-1.5 rounded-xl bg-brand-gold text-brand-dark text-xs font-extrabold flex items-center gap-1.5 shadow transition">
+            <i class="fa-solid fa-rotate"></i>
+            <span>دوران تلقائي: مفعل</span>
+          </button>
+        </div>
+
+        <!-- Special Interactive Action Button (e.g., Open Locket / Flip Wallet) -->
+        <div id="special3DActionWrap" class="hidden absolute bottom-14 left-1/2 -translate-x-1/2 z-20">
+          <button id="special3DActionBtn" onclick="triggerSpecial3DAction()" class="px-5 py-2.5 rounded-full gold-gradient-bg text-brand-dark font-extrabold text-xs sm:text-sm shadow-xl shadow-black/50 flex items-center gap-2 hover:scale-105 transition">
+            <i class="fa-solid fa-heart-open"></i>
+            <span id="special3DActionLabel">افتح الدلاية لرؤية الصورة</span>
+          </button>
+        </div>
+
+        <!-- Three.js Canvas Container -->
+        <div id="threeCanvasContainer" class="w-full h-full"></div>
+
+        <!-- Bottom Gesture Instructions -->
+        <div class="absolute bottom-3 inset-x-4 flex items-center justify-between text-[11px] text-slate-300/90 bg-black/50 backdrop-blur-sm px-3.5 py-1.5 rounded-xl border border-white/10 pointer-events-none">
+          <span><i class="fa-solid fa-arrows-left-right text-brand-gold ml-1"></i> اسحب للتدوير 360°</span>
+          <span><i class="fa-solid fa-magnifying-glass-plus text-brand-gold ml-1"></i> قرّب للتفاصيل</span>
+          <button onclick="resetCamera3D()" class="pointer-events-auto text-brand-goldLight hover:underline font-bold">إعادة ضبط الزاوية</button>
+        </div>
+      </div>
+
+      <!-- Right/Bottom: Live Customization & Order Controls -->
+      <div class="w-full lg:w-5/12 p-5 sm:p-7 overflow-y-auto flex flex-col justify-between bg-brand-navy border-t lg:border-t-0 lg:border-r border-slate-800">
+        <div class="space-y-4">
+          <div>
+            <span id="modalCategoryBadge" class="text-xs font-bold text-brand-gold uppercase tracking-wider">تابلوهات وبراويز</span>
+            <h2 id="modalProductTitle" class="text-xl sm:text-2xl font-black text-white mt-0.5">عنوان المنتج</h2>
+            <p id="modalProductDesc" class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">وصف المنتج</p>
+          </div>
+
+          <!-- Price Tag -->
+          <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-900/90 border border-slate-800">
+            <span class="text-xs text-slate-400 font-semibold">السعر التقديري:</span>
+            <span id="modalProductPrice" class="text-base sm:text-lg font-extrabold text-brand-gold">يُحدد عند الطلب</span>
+          </div>
+
+          <!-- Live Customization Inputs -->
+          <div class="space-y-3 pt-1">
+            <h3 class="text-xs font-extrabold text-brand-goldLight flex items-center gap-1.5">
+              <i class="fa-solid fa-pen-nib"></i>
+              <span>خصّص هديتك وشاهد التغيير فوراً على المجسم 3D:</span>
+            </h3>
+
+            <!-- Custom Name / Text -->
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">الاسم أو العبارة المطلوبة:</label>
+              <input type="text" id="customTextInput" oninput="updateLive3DTexture()" placeholder="مثال: وليد & أمل / زين / خالد" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-brand-gold focus:outline-none text-sm text-white" />
+            </div>
+
+            <!-- Custom Date -->
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">التاريخ المميز (اختياري):</label>
+                <input type="text" id="customDateInput" oninput="updateLive3DTexture()" placeholder="مثال: 2026 / 1-6-2025" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-brand-gold focus:outline-none text-sm text-white" dir="ltr" />
+              </div>
+
+              <!-- Material / Frame Color Selector -->
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">لون الإطار / الخامة:</label>
+                <select id="customColorSelect" onchange="updateLive3DMaterial()" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-brand-gold focus:outline-none text-sm text-white">
+                  <option value="default">الافتراضي للتصميم</option>
+                  <option value="black">أسود ملكي مطفي</option>
+                  <option value="white">أبيض ناصع</option>
+                  <option value="gold">ذهبي فاخر</option>
+                  <option value="brown">بني هافان (جلد)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Upload Personal Photo for 3D Preview -->
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">ارفع صورة لتجربتها على الهدية أو تعيينها للمنتج:</label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <label class="flex items-center justify-center gap-2 w-full px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-dashed border-brand-gold/50 cursor-pointer text-xs text-brand-goldLight font-semibold transition">
+                  <i class="fa-solid fa-cloud-arrow-up text-base"></i>
+                  <span id="uploadFileName" class="truncate">صورة لتجربة التخصيص</span>
+                  <input type="file" id="customPhotoInput" accept="image/*" onchange="handlePhotoUpload(event)" class="hidden" />
+                </label>
+                <label class="flex items-center justify-center gap-2 w-full px-3 py-2.5 rounded-xl bg-emerald-950/50 hover:bg-emerald-900/50 border border-emerald-500/40 cursor-pointer text-xs text-emerald-300 font-bold transition">
+                  <i class="fa-solid fa-camera-retro text-base"></i>
+                  <span>تعيين كصورة حقيقية للمنتج</span>
+                  <input type="file" id="assignProductPhotoInput" accept="image/*" onchange="handleAssignCurrentProductPhoto(event)" class="hidden" />
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Order CTA Buttons -->
+        <div class="pt-5 mt-5 border-t border-slate-800 space-y-2.5">
+          <button onclick="orderViaWhatsApp()" class="w-full py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-950 flex items-center justify-center gap-2.5 transition">
+            <i class="fa-brands fa-whatsapp text-xl"></i>
+            <span>اطلب هذا التصميم الآن عبر واتساب</span>
+          </button>
+          <a href="tel:01153446099" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-phone text-brand-gold"></i>
+            <span>اتصال مباشر: <span dir="ltr">01153446099</span></span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- PRICE MANAGER MODAL (For Wael to set/edit prices anytime)             -->
+  <!-- ===================================================================== -->
+  <div id="priceModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl bg-brand-navy border border-brand-gold/40 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+      <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-brand-gold/20 text-brand-gold flex items-center justify-center">
+            <i class="fa-solid fa-tags"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-white text-base sm:text-lg">لوحة إدارة الأسعار — أثر جاليري</h3>
+            <p class="text-xs text-slate-400">عدّل الأسعار وسيتم حفظها تلقائياً على جهازك</p>
+          </div>
+        </div>
+        <button onclick="closePriceManager()" class="w-9 h-9 rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div id="priceListContainer" class="p-5 overflow-y-auto space-y-3 flex-1">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="p-4 border-t border-slate-800 bg-slate-900/60 flex items-center justify-between gap-3">
+        <button onclick="resetAllPrices()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-red-900/50 text-slate-300 text-xs font-bold transition">إعادة ضبط الأسعار</button>
+        <button onclick="saveAllPrices()" class="px-6 py-2.5 rounded-xl gold-gradient-bg text-brand-dark font-extrabold text-sm shadow-lg transition">حفظ التعديلات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- BULK / MULTI-IMAGE PRODUCT GALLERY LOADER MODAL                       -->
+  <!-- ===================================================================== -->
+  <div id="bulkImageModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-3xl bg-brand-navy border border-brand-gold/40 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-brand-gold/20 text-brand-gold flex items-center justify-center">
+            <i class="fa-solid fa-images text-lg"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-white text-base sm:text-lg">إضافة / عرض صور المنتجات من جهازك</h3>
+            <p class="text-xs text-slate-400">اختر صوراً متعددة من هاتفك أو جهازك لتظهر على الكروت والمجسمات 3D وتُحفظ تلقائياً</p>
+          </div>
+        </div>
+        <button onclick="closeBulkImageModal()" class="w-9 h-9 rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 flex-1">
+        <!-- Multi-file Dropzone -->
+        <label class="flex flex-col items-center justify-center gap-2 w-full p-6 rounded-2xl bg-slate-900/90 hover:bg-slate-900 border-2 border-dashed border-brand-gold/50 cursor-pointer text-center transition">
+          <i class="fa-solid fa-photo-film text-3xl text-brand-gold"></i>
+          <span class="text-sm font-extrabold text-white">اضغط هنا لاختيار عدة صور دفعة واحدة من الجهاز أو الموبايل</span>
+          <span class="text-xs text-slate-400">سيتم مطابقة الصور تلقائياً بالترتيب أو بالاسم وتفعيلها فوراً في المعرض والـ 3D</span>
+          <input type="file" id="bulkImagesInput" accept="image/*" multiple onchange="handleBulkImagesUpload(event)" class="hidden" />
+        </label>
+
+        <!-- Product-by-Product Quick Image Assignment List -->
+        <div id="bulkProductAssignList" class="space-y-2.5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-slate-800 bg-slate-900/60 flex items-center justify-between gap-3">
+        <button onclick="clearAllProductPhotos()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-red-900/50 text-red-300 text-xs font-bold transition flex items-center gap-1.5">
+          <i class="fa-solid fa-trash"></i>
+          <span>مسح كل الصور المرفوعة</span>
+        </button>
+        <button onclick="closeBulkImageModal()" class="px-6 py-2.5 rounded-xl gold-gradient-bg text-brand-dark font-extrabold text-sm shadow-lg transition">تم • عرض المعرض</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Toast Notification -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 bg-slate-900 border border-brand-gold text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 text-sm font-bold">
+    <i class="fa-solid fa-circle-check text-brand-gold text-lg"></i>
+    <span id="toastMessage">تم الحفظ بنجاح</span>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- PWA MOBILE APP INSTALL INSTRUCTIONS MODAL (Android / iOS / Embed)     -->
+  <!-- ===================================================================== -->
+  <div id="installGuideModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-brand-navy border border-brand-gold/40 rounded-3xl shadow-2xl overflow-hidden p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl gold-gradient-bg text-brand-dark flex items-center justify-center shadow">
+            <i class="fa-solid fa-mobile-screen-button text-lg"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-white text-base">تثبيت أثر جاليري كتطبيق موبايل</h3>
+            <p class="text-[11px] text-slate-400">يعمل بملء الشاشة بدون متصفح وبأيقونة على هاتفك</p>
+          </div>
+        </div>
+        <button onclick="closeInstallGuideModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs sm:text-sm text-slate-200 leading-relaxed">
+        <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-1.5">
+          <h4 class="font-extrabold text-brand-gold flex items-center gap-2">
+            <i class="fa-brands fa-android text-emerald-400 text-base"></i>
+            <span>للهواتف الأندرويد (Google Chrome):</span>
+          </h4>
+          <p class="text-slate-300">1. افتح رابط الموقع في متصفح <strong>Chrome</strong> مباشرة.</p>
+          <p class="text-slate-300">2. اضغط على الثلاث نقاط <span class="px-1.5 py-0.5 rounded bg-slate-800 font-bold">⋮</span> في أعلى المتصفح.</p>
+          <p class="text-slate-300">3. اختر <strong>"تثبيت التطبيق" (Install App)</strong> أو <strong>"الإضافة إلى الشاشة الرئيسية"</strong>.</p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-1.5">
+          <h4 class="font-extrabold text-brand-gold flex items-center gap-2">
+            <i class="fa-brands fa-apple text-slate-200 text-base"></i>
+            <span>لهواتف الآيفون (Safari):</span>
+          </h4>
+          <p class="text-slate-300">1. افتح الموقع في متصفح <strong>Safari</strong>.</p>
+          <p class="text-slate-300">2. اضغط على زر المشاركة <i class="fa-solid fa-arrow-up-from-bracket text-sky-400 mx-1"></i> بالأسفل.</p>
+          <p class="text-slate-300">3. اختر <strong>"إضافة إلى الصفحة الرئيسية" (Add to Home Screen)</strong>.</p>
+        </div>
+      </div>
+
+      <button onclick="closeInstallGuideModal()" class="w-full py-3 rounded-2xl gold-gradient-bg text-brand-dark font-extrabold text-sm shadow-lg">
+        فهمت • إغلاق
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT: PRODUCT CATALOG DATA, CANVAS ART GENERATOR & THREE.JS 3D  -->
+  <!-- ===================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 1. PRODUCT CATALOG DATABASE (32 Unique Products from Athar Gallery)
+    // -----------------------------------------------------------------------
+    const CATEGORIES = [
+      { id: 'all', name: 'كل التصاميم', icon: 'fa-border-all' },
+      { id: 'frames', name: 'تابلوهات وبراويز', icon: 'fa-image' },
+      { id: 'wallets', name: 'محافظ جلد محفورة', icon: 'fa-wallet' },
+      { id: 'lockets', name: 'سلاسل ولوكيت صور', icon: 'fa-gem' },
+      { id: 'flasks', name: 'ثيرموس ومجات', icon: 'fa-mug-hot' },
+      { id: 'keychains', name: 'ميداليات كابلز', icon: 'fa-key' },
+      { id: 'baby', name: 'هدايا المواليد', icon: 'fa-baby' }
+    ];
+
+    const PRODUCTS = [
+      // --- NEW BATCH: COLLAGES, COUPLE MUGS & ENGRAVED FLASKS ---
+      {
+        id: 'collage_moon_love',
+        category: 'frames',
+        title: 'تابلوه كولاج "في سماء ليلي أنت القمر"',
+        desc: 'تصميم كولاج مبهج باللون الأصفر الدافئ يجمع 11 صورة من أجمل ذكرياتكم مع عبارة "في سماء ليلي انت القمر ياقمري ❤️".',
+        defaultText: 'في سماء ليلي انت القمر يا قمري ❤️',
+        defaultDate: '',
+        defaultColor: 'white',
+        type3D: 'frame',
+        designVariant: 'collage_moon_yellow',
+        badge: 'تصميم جديد'
+      },
+      {
+        id: 'collage_bears_friends',
+        category: 'frames',
+        title: 'تابلوه كولاج الدببة الثلاثة للأصدقاء',
+        desc: 'تصميم كولاج شبابي لطيف بشخصيات الدببة الثلاثة مع 5 صور وعبارات الصداقة "ألطف من الورد ضحكتها" و"قلوب الأصدقاء أوطان آمنة".',
+        defaultText: 'ألطف من الورد ضحكتها',
+        defaultDate: 'قلوب الأصدقاء أوطان آمنة',
+        defaultColor: 'black',
+        type3D: 'frame',
+        designVariant: 'collage_bears_friends',
+        badge: 'هدايا الأصدقاء'
+      },
+      {
+        id: 'collage_happy_part',
+        category: 'frames',
+        title: 'تابلوه "أنت الجزء السعيد بأيامي دائماً"',
+        desc: 'كولاج رباعي فاخر بإطارات فنية مع شرائط عبارات عربية دافئة "هي لي حياة أكثر من كونها صديقتي" ولمسة الدب والقلب.',
+        defaultText: 'أنت الجزء السعيد بأيامي دائماً',
+        defaultDate: 'هي لي حياة أكثر من كونها صديقتي',
+        defaultColor: 'black',
+        type3D: 'frame',
+        designVariant: 'collage_happy_part',
+        badge: 'تصميم خاص'
+      },
+      {
+        id: 'collage_birthday_moon',
+        category: 'frames',
+        title: 'تابلوه عيد ميلاد القمر والنجوم (12 صورة)',
+        desc: 'تابلوه عيد ميلاد ليلي ساحر بالقمر والنجوم مع عبارة "All I wish for you is Thousand reasons Happy birthday" وتنسيق 12 صورة.',
+        defaultText: 'Happy Birthday',
+        defaultDate: '2026',
+        defaultColor: 'black',
+        type3D: 'frame',
+        designVariant: 'collage_birthday_moon',
+        badge: 'عيد ميلاد'
+      },
+      {
+        id: 'collage_poetic_9',
+        category: 'frames',
+        title: 'تابلوه كولاج "قمر • فراشة • متألقة" (9 صور)',
+        desc: 'تصميم كولاج عصري يضم 9 صور بتوزيع فني مع ملصقات عبارات رقيقة: "قيل للجمال كن فكان على عينيك" و"أنت لوحة جميلة خُلقت من ورد".',
+        defaultText: 'أنتِ لوحة جميلة خُلقت من ورد',
+        defaultDate: 'قمر • فراشة • متألقة',
+        defaultColor: 'black',
+        type3D: 'frame',
+        designVariant: 'collage_poetic_9',
+        badge: 'الأكثر طلباً'
+      },
+      {
+        id: 'collage_wedding_music',
+        category: 'frames',
+        title: 'تابلوه الزفاف الملكي مع مشغل الموسيقى',
+        desc: 'يجمع 8 صور من ليلة العمر مع مشغل موسيقى في المنتصف وعبارات رومانسية: "أنت بهجة روحي وسيد أيامي".',
+        defaultText: 'أنتِ بهجة روحي وسيد أيامي',
+        defaultDate: 'لقد تعاهدنا على السير معاً ♥',
+        defaultColor: 'black',
+        type3D: 'frame',
+        designVariant: 'collage_wedding_music',
+        badge: 'زفاف وخطوبة'
+      },
+      {
+        id: 'mugs_couple_bears',
+        category: 'flasks',
+        title: 'طقم مجات الكابلز الدببة (لوز & سكر)',
+        desc: 'طقم مجات سيراميك أبيض فاخر للكابلز بطباعة حرارية عالية الجودة: "إلى متى يا لوز؟" و"إلى الأبد يا سكر ❤️".',
+        defaultText: 'إلى متى يا لوز؟ • إلى الأبد يا سكر ❤️',
+        defaultDate: '',
+        defaultColor: 'white',
+        type3D: 'couple_mugs',
+        designVariant: 'mugs_couple_bears',
+        badge: 'طقم كابلز'
+      },
+      {
+        id: 'flask_silver_heart',
+        category: 'flasks',
+        title: 'ثيرموس أسود محفور بالاسم والقلب الفضي',
+        desc: 'مج حراري استانلس أسود مطفي بحفر ليزر فضي لامع للأسماء بالعربي أو الإنجليزي مع قلب فضي أنيق.',
+        defaultText: 'Habiba ♥ حبيبة',
+        defaultDate: '',
+        defaultColor: 'black',
+        type3D: 'flask',
+        designVariant: 'flask_silver_heart',
+        badge: 'حفر فضي لامع'
+      },
+      {
+        id: 'collage_memories_strip',
+        category: 'frames',
+        title: 'تابلوه ذكريات الصداقة والورود (9 صور)',
+        desc: 'تصميم كولاج متكامل بـ 9 صور مع شرائط اقتباسات دافئة "أشرق وكأن الكون كله لك" و"وجودك أجمل شيء حبه قلبي".',
+        defaultText: 'أشرق وكأن الكون كله لك',
+        defaultDate: 'وسأظل أحبك دائماً',
+        defaultColor: 'black',
+        type3D: 'frame',
+        designVariant: 'collage_memories_strip',
+        badge: 'جديد'
+      },
+      {
+        id: 'collage_birthday_heart_16',
+        category: 'frames',
+        title: 'تابلوه عيد ميلاد القلب الكبير (17 صورة)',
+        desc: 'تصميم عيد ميلاد مميز يحيط به إطار من 16 صورة مع صورة رئيسية داخل قلب في المنتصف واسم صاحب العيد والتاريخ.',
+        defaultText: 'AMIRA',
+        defaultDate: '10_October_2026',
+        defaultColor: 'white',
+        type3D: 'frame',
+        designVariant: 'collage_birthday_heart_16',
+        badge: '17 صورة'
+      },
+
+      // --- ORIGINAL 22 PRODUCTS ---
+      {
+        id: 'frame_nikah',
+        category: 'frames',
+        title: 'برواز عقد القران الملكي',
+        desc: 'تابلوه عقد قران فاخر بآية "وَخَلَقْنَاكُمْ أَزْوَاجًا" مع أسماء العروسين والتاريخ وبصمة القلب.',
+        defaultText: 'وليد & أمل',
+        defaultDate: '15 / 10 / 2026',
+        defaultColor: 'white',
+        type3D: 'frame',
+        designVariant: 'nikah_white',
+        badge: 'الأكثر طلباً'
+      },
+      {
+        id: 'frame_marriage_black',
+        category: 'frames',
+        title: 'تابلوه الزواج الأسود الذهبي',
+        desc: 'تصميم عصري باللون الأسود والذهبي يجمع صورتين للعروسين مع دعاء البركة والتاريخ.',
+        defaultText: 'أحمد & سارة',
+        defaultDate: '19.12.2025',
+        defaultColor: 'black',
+        type3D: 'frame',
+        designVariant: 'nikah_black',
+        badge: 'تصميم فاخر'
+      },
+      {
+        id: 'frame_moon_spotify',
+        category: 'frames',
+        title: 'تابلوه القمر وكود الأغنية (Spotify)',
+        desc: 'يجمع شكل القمر في يوم ميلادكما مع كود أغنيتكم المفضلة وعبارة "نحنُ نُضيء العتمة".',
+        defaultText: 'نحنُ نُضيء العتمة',
+        defaultDate: '5.8.2000  •  16.5.2002',
+        defaultColor: 'black',
+        type3D: 'frame',
+        designVariant: 'moon_spotify',
+        badge: 'تفاعلي بالصوت'
+      },
+      {
+        id: 'frame_fingerprint',
+        category: 'frames',
+        title: 'تابلوه بصمة القلب والموجة الصوتية',
+        desc: 'بصمتكم على شكل قلب مع رمز QR للأغنية أو التسجيل الصوتي الخاص بكم.',
+        defaultText: 'أثرُ قلوبٍ لا يُمحى',
+        defaultDate: '14 / 02 / 2026',
+        defaultColor: 'black',
+        type3D: 'frame',
+        designVariant: 'fingerprint',
+        badge: 'هدية كابلز'
+      },
+      {
+        id: 'frame_calendar_qr',
+        category: 'frames',
+        title: 'تابلوه التقويم والذكريات الموسيقي',
+        desc: 'يخلّد تاريخ لقائكم الأول على التقويم مع صورتين وباركود الأغنية ومشغل الموسيقى.',
+        defaultText: 'لأني أحبك أصبحت أجمل',
+        defaultDate: 'May 2026',
+        defaultColor: 'white',
+        type3D: 'frame',
+        designVariant: 'calendar_qr',
+        badge: 'مميز'
+      },
+      {
+        id: 'frame_home_dua',
+        category: 'frames',
+        title: 'تابلوه دعاء البيت الجديد (خط عربي)',
+        desc: 'لوحة خط عربي أنيقة "رَبِّ اجْعَلْ هَٰذَا بَلَدًا آمِنًا" بتفاصيل ذهبية مثالية للمنزل الجديد.',
+        defaultText: 'رَبِّ اجْعَلْ هَٰذَا بَلَدًا آمِنًا',
+        defaultDate: '',
+        defaultColor: 'gold',
+        type3D: 'frame',
+        designVariant: 'home_dua',
+        badge: 'ديكور منزلي'
+      },
+      {
+        id: 'frame_my_friend',
+        category: 'frames',
+        title: 'تابلوه كولاج الأصدقاء (9 صور)',
+        desc: 'اجمع 9 صور من أجمل ذكريات الصداقة في برواز أبيض أنيق بعنوان My Friend.',
+        defaultText: 'My Friend',
+        defaultDate: 'Forever & Always',
+        defaultColor: 'white',
+        type3D: 'frame',
+        designVariant: 'my_friend',
+        badge: 'هدايا الأصدقاء'
+      },
+      {
+        id: 'frame_trio_lineart',
+        category: 'frames',
+        title: 'طقم 3 تابلوهات مودرن (Line Art)',
+        desc: 'طقم ثلاثي متكامل برسومات فنية راقية وعبارة Together is our favourite place to be.',
+        defaultText: 'Together is our favourite place to be',
+        defaultDate: '',
+        defaultColor: 'black',
+        type3D: 'frame',
+        designVariant: 'line_art',
+        badge: 'طقم 3 قطع'
+      },
+      {
+        id: 'frame_heart_hands',
+        category: 'frames',
+        title: 'تابلوه القلب والتقويم الأسود',
+        desc: 'رسم فني للقلب مع تشابك الأيدي وتاريخ الذكرى المميزة ورمز QR.',
+        defaultText: 'كل العمر معك',
+        defaultDate: '20 / 09 / 2026',
+        defaultColor: 'black',
+        type3D: 'frame',
+        designVariant: 'anatomical_heart',
+        badge: 'جديد'
+      },
+
+      // --- WALLETS ---
+      {
+        id: 'wallet_habibi',
+        category: 'wallets',
+        title: 'محفظة جلد هافان محفورة بالاسم',
+        desc: 'محفظة جلد طبيعي فاخرة باللون الهافان مع حفر ليزر عميق للاسم أو اللقب.',
+        defaultText: 'حبيبي',
+        defaultDate: '',
+        defaultColor: 'brown',
+        type3D: 'wallet',
+        designVariant: 'wallet_exterior',
+        badge: 'حفر ليزر'
+      },
+      {
+        id: 'wallet_dedication',
+        category: 'wallets',
+        title: 'محفظة جلد بإهداء داخلي مخصص',
+        desc: 'إمكانية حفر رسالة حب أو دعاء كامل داخل المحفظة مع التوقيع والتاريخ.',
+        defaultText: 'دمت لي شيئاً جميلاً لا ينتهي',
+        defaultDate: '1 / 6 / 2026',
+        defaultColor: 'brown',
+        type3D: 'wallet',
+        designVariant: 'wallet_interior',
+        badge: 'إهداء خاص'
+      },
+      {
+        id: 'wallet_khaled_black',
+        category: 'wallets',
+        title: 'محفظة جلد أسود ملكي كلاسيك',
+        desc: 'محفظة رجالية أنيقة باللون الأسود مع حفر الاسم بخط عربي أصيل وقفل كبسولة.',
+        defaultText: 'خالد',
+        defaultDate: '',
+        defaultColor: 'black',
+        type3D: 'wallet',
+        designVariant: 'wallet_exterior',
+        badge: 'الأكثر مبيعاً'
+      },
+
+      // --- LOCKETS & NECKLACES ---
+      {
+        id: 'locket_sanad',
+        category: 'lockets',
+        title: 'سلسلة لوكيت ذهبية قابلة للفتح',
+        desc: 'دلاية دائرية مطلية بالذهب محفورة بعبارة "أنت سندي" وتُفتح لتضع بداخلها صورتك المفضلة!',
+        defaultText: 'أنت سندي ♥',
+        defaultDate: '',
+        defaultColor: 'gold',
+        type3D: 'locket',
+        designVariant: 'locket_round',
+        badge: 'تُفتح بصورة بالداخل'
+      },
+      {
+        id: 'locket_photo_pendant',
+        category: 'lockets',
+        title: 'سلسلة صورة بإطار ذهبي مزخرف',
+        desc: 'دلاية مستطيلة بإطار ذهبي كلاسيكي تحفظ صورتكم بألوان زاهية مقاومة للماء.',
+        defaultText: 'ذكرياتنا',
+        defaultDate: '',
+        defaultColor: 'gold',
+        type3D: 'locket',
+        designVariant: 'pendant_photo',
+        badge: 'طباعة عالية الدقة'
+      },
+
+      // --- THERMAL FLASKS & MUGS ---
+      {
+        id: 'flask_ramadan',
+        category: 'flasks',
+        title: 'ثيرموس حراري أسود حفر ليزر ذهبي',
+        desc: 'زجاجة حرارية ذكية تحفظ الحرارة والبرودة 12 ساعة مع حفر ليزر ذهبي دائم بالاسم أو التهنئة.',
+        defaultText: 'رمضان يجمعنا',
+        defaultDate: '',
+        defaultColor: 'black',
+        type3D: 'flask',
+        designVariant: 'flask_ramadan',
+        badge: 'حفظ حرارة 12 ساعة'
+      },
+      {
+        id: 'flask_poetry',
+        category: 'flasks',
+        title: 'ثيرموس أبيات الشعر والخط العربي',
+        desc: 'محفور بالليزر ببيت شعر "وما ذُكرت ديارُ الأنسِ إلا وكنتَ الأهلَ فيها والديارا".',
+        defaultText: 'وما ذُكرت ديارُ الأنسِ إلا وكنتَ الأهلَ',
+        defaultDate: '',
+        defaultColor: 'black',
+        type3D: 'flask',
+        designVariant: 'flask_quote',
+        badge: 'تصميم أدبي'
+      },
+      {
+        id: 'mug_watercolor',
+        category: 'flasks',
+        title: 'مج سيراميك بالصورة وتأثير الألوان المائية',
+        desc: 'مج أبيض فاخر مطبوع بصورتك الشخصية مع لمسات ألوان مائية عصرية.',
+        defaultText: 'صباح الخير',
+        defaultDate: '',
+        defaultColor: 'white',
+        type3D: 'mug',
+        designVariant: 'mug_photo',
+        badge: 'طباعة حرارية'
+      },
+
+      // --- COUPLES KEYCHAINS ---
+      {
+        id: 'keychain_butterfly_bw',
+        category: 'keychains',
+        title: 'طقم ميداليتين الفراشة (أبيض & أسود)',
+        desc: 'ميداليتان مكملتان لبعضهما بشكل جناحي فراشة باللونين الأبيض والأسود.',
+        defaultText: 'نصفان يكملان بعضهما',
+        defaultDate: '',
+        defaultColor: 'black',
+        type3D: 'keychain',
+        designVariant: 'kc_butterfly_bw',
+        badge: 'طقم قطعتين'
+      },
+      {
+        id: 'keychain_butterfly_blue',
+        category: 'keychains',
+        title: 'طقم ميداليتين الفراشة الزرقاء السماوية',
+        desc: 'تصميم جناح الفراشة الأزرق الساحر للمرتبطين والأصدقاء المقربين.',
+        defaultText: 'معاً دائماً',
+        defaultDate: '',
+        defaultColor: 'white',
+        type3D: 'keychain',
+        designVariant: 'kc_butterfly_blue',
+        badge: 'أكثر طلباً'
+      },
+      {
+        id: 'keychain_stitch',
+        category: 'keychains',
+        title: 'طقم ميداليات كرتون Stitch & Angel',
+        desc: 'طقم ميداليات مرح ولطيف بشخصيات ستيتش مع قلب الحب.',
+        defaultText: 'Ohana ♥',
+        defaultDate: '',
+        defaultColor: 'white',
+        type3D: 'keychain',
+        designVariant: 'kc_stitch',
+        badge: 'شبابي'
+      },
+      {
+        id: 'keychain_love_puzzle',
+        category: 'keychains',
+        title: 'طقم ميداليات LOVE المكملة',
+        desc: 'ميداليتان تحملان حروف LOVE بتفاصيل خشبية وأكريليك أنيقة.',
+        defaultText: 'LOVE',
+        defaultDate: '',
+        defaultColor: 'white',
+        type3D: 'keychain',
+        designVariant: 'kc_love',
+        badge: 'كابلز'
+      },
+      {
+        id: 'keychain_start_date',
+        category: 'keychains',
+        title: 'ميدالية "تاريخ بدايتنا" المحفورة',
+        desc: 'ميدالية سوداء وذهبية محفورة بتاريخ أول لقاء أو خطوبة ورمز QR.',
+        defaultText: 'تاريخ بدايتنا',
+        defaultDate: '1/6/2025',
+        defaultColor: 'black',
+        type3D: 'keychain',
+        designVariant: 'kc_date',
+        badge: 'حفر مخصص'
+      },
+
+      // --- BABY GIFTS ---
+      {
+        id: 'baby_set_zain',
+        category: 'baby',
+        title: 'بوكس استقبال المولود الملكي (تطريز ذهبي)',
+        desc: 'طقم قطني فاخر مكون من سالوبيت، بافتة، طاقية، وكوفرتة مطرزة باسم المولود والتاج الذهبي.',
+        defaultText: 'زين',
+        defaultDate: 'أهلاً بك في عالمنا',
+        defaultColor: 'white',
+        type3D: 'baby',
+        designVariant: 'baby_set',
+        badge: 'قطن 100% تطريز'
+      }
+    ];
+
+    // -----------------------------------------------------------------------
+    // 2. STATE & LOCAL STORAGE PRICE + REAL PRODUCT IMAGES MANAGER
+    // -----------------------------------------------------------------------
+    let activeCategory = 'all';
+    let currentProduct = null;
+    let uploadedUserImage = null;
+    let savedPrices = JSON.parse(localStorage.getItem('athar_gallery_prices') || '{}');
+    let savedProductImages = JSON.parse(localStorage.getItem('athar_gallery_product_images') || '{}');
+    let loadedProductImageElements = {};
+
+    function getProductPriceText(productId) {
+      const p = savedPrices[productId];
+      return p && p.trim() !== '' ? `${p} ج.م` : 'يُحدد عند الطلب';
+    }
+
+    function updateLoadedPhotosIndicator() {
+      const count = Object.keys(savedProductImages).length;
+      const badge = document.getElementById('loadedPhotosBadge');
+      const statusText = document.getElementById('realPhotosStatusText');
+      if (badge) badge.textContent = count;
+      if (statusText) statusText.textContent = `${count} صورة حقيقية مفعّلة من جهازك`;
+    }
+
+    function hydrateSavedProductImages(callback) {
+      const entries = Object.entries(savedProductImages);
+      updateLoadedPhotosIndicator();
+      if (entries.length === 0) {
+        if (callback) callback();
+        return;
+      }
+      let remaining = entries.length;
+      entries.forEach(([prodId, dataUrl]) => {
+        const img = new Image();
+        img.onload = () => {
+          loadedProductImageElements[prodId] = img;
+          remaining--;
+          if (remaining === 0 && callback) callback();
+        };
+        img.onerror = () => {
+          remaining--;
+          if (remaining === 0 && callback) callback();
+        };
+        img.src = dataUrl;
+      });
+    }
+
+    // Compress uploaded images slightly so many real product photos fit comfortably in localStorage
+    function compressDataUrl(dataUrl, maxDim = 900, quality = 0.82) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          const c = document.createElement('canvas');
+          c.width = width;
+          c.height = height;
+          const ctx = c.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          resolve(c.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
+    async function saveProductPhotoFromDataUrl(productId, rawDataUrl, silent = false) {
+      const compressed = await compressDataUrl(rawDataUrl);
+      try {
+        savedProductImages[productId] = compressed;
+        localStorage.setItem('athar_gallery_product_images', JSON.stringify(savedProductImages));
+      } catch (err) {
+        showToast('تم الوصول للحد الأقصى للتخزين المحلي، جرب تقليل عدد الصور');
+      }
+
+      const img = new Image();
+      img.onload = () => {
+        loadedProductImageElements[productId] = img;
+        updateLoadedPhotosIndicator();
+        filterProducts();
+        renderBulkProductAssignList();
+        if (currentProduct && currentProduct.id === productId) {
+          build3DProductMesh(currentProduct);
+        }
+        if (!silent) showToast('تم حفظ الصورة الحقيقية للمنتج وتفعيلها في المعرض والـ 3D!');
+      };
+      img.src = compressed;
+    }
+
+    function handleAssignCurrentProductPhoto(event) {
+      const file = event.target.files[0];
+      if (!file || !currentProduct) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        saveProductPhotoFromDataUrl(currentProduct.id, e.target.result, false);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function openBulkImageModal() {
+      renderBulkProductAssignList();
+      document.getElementById('bulkImageModal').classList.remove('hidden');
+    }
+
+    function closeBulkImageModal() {
+      document.getElementById('bulkImageModal').classList.add('hidden');
+    }
+
+    function renderBulkProductAssignList() {
+      const container = document.getElementById('bulkProductAssignList');
+      if (!container) return;
+      container.innerHTML = PRODUCTS.map((p, idx) => {
+        const hasPhoto = Boolean(savedProductImages[p.id]);
+        const thumbSrc = hasPhoto ? savedProductImages[p.id] : '';
+        return `
+          <div class="flex items-center justify-between gap-3 p-2.5 rounded-2xl bg-slate-900/80 border ${hasPhoto ? 'border-emerald-500/40' : 'border-slate-800'}">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-12 h-12 rounded-xl bg-slate-950 border border-slate-700 overflow-hidden flex items-center justify-center shrink-0">
+                ${hasPhoto
+                  ? `<img src="${thumbSrc}" class="w-full h-full object-cover" alt="${p.title}" />`
+                  : `<span class="text-xs font-bold text-slate-500">#${idx + 1}</span>`
+                }
+              </div>
+              <div class="min-w-0">
+                <h4 class="text-xs sm:text-sm font-bold text-white truncate">${p.title}</h4>
+                <span class="text-[11px] ${hasPhoto ? 'text-emerald-400 font-bold' : 'text-slate-400'}">
+                  ${hasPhoto ? '✓ تم تعيين صورة حقيقية' : 'تصميم افتراضي (اضغط لإضافة صورة)'}
+                </span>
+              </div>
+            </div>
+            <label class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-brand-gold hover:text-brand-dark text-brand-goldLight text-xs font-bold cursor-pointer shrink-0 transition">
+              <i class="fa-solid fa-upload ml-1"></i>
+              <span>${hasPhoto ? 'تغيير' : 'إضافة صورة'}</span>
+              <input type="file" accept="image/*" onchange="handleSingleProductAssignFromModal('${p.id}', event)" class="hidden" />
+            </label>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleSingleProductAssignFromModal(productId, event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        saveProductPhotoFromDataUrl(productId, e.target.result, false);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleBulkImagesUpload(event) {
+      const files = Array.from(event.target.files || []);
+      if (files.length === 0) return;
+
+      // Determine starting index: first product without a custom image, or from 0
+      let nextUnassignedIdx = PRODUCTS.findIndex(p => !savedProductImages[p.id]);
+      if (nextUnassignedIdx === -1) nextUnassignedIdx = 0;
+
+      let matchedCount = 0;
+      let sequentialPointer = nextUnassignedIdx;
+
+      files.forEach((file) => {
+        const cleanName = file.name.toLowerCase();
+        // Try matching by keyword or product id
+        let targetProduct = PRODUCTS.find(p =>
+          cleanName.includes(p.id.toLowerCase()) ||
+          (p.category === 'frames' && (cleanName.includes('frame') || cleanName.includes('collage') || cleanName.includes('برواز') || cleanName.includes('تابلوه'))) ||
+          (p.category === 'wallets' && (cleanName.includes('wallet') || cleanName.includes('محفظ'))) ||
+          (p.category === 'flasks' && (cleanName.includes('flask') || cleanName.includes('mug') || cleanName.includes('مج') || cleanName.includes('ثيرموس'))) ||
+          (p.category === 'lockets' && (cleanName.includes('locket') || cleanName.includes('necklace') || cleanName.includes('سلسلة'))) ||
+          (p.category === 'keychains' && (cleanName.includes('keychain') || cleanName.includes('ميدال'))) ||
+          (p.category === 'baby' && (cleanName.includes('baby') || cleanName.includes('مولود')))
+        );
+
+        if (!targetProduct) {
+          targetProduct = PRODUCTS[sequentialPointer % PRODUCTS.length];
+          sequentialPointer++;
+        }
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          saveProductPhotoFromDataUrl(targetProduct.id, e.target.result, true);
+        };
+        reader.readAsDataURL(file);
+        matchedCount++;
+      });
+
+      showToast(`جاري تحميل وتفعيل ${matchedCount} صورة من جهازك...`);
+      event.target.value = '';
+    }
+
+    function clearAllProductPhotos() {
+      savedProductImages = {};
+      loadedProductImageElements = {};
+      localStorage.removeItem('athar_gallery_product_images');
+      updateLoadedPhotosIndicator();
+      filterProducts();
+      renderBulkProductAssignList();
+      if (currentProduct) build3DProductMesh(currentProduct);
+      showToast('تم مسح جميع الصور المرفوعة والعودة للتصاميم الافتراضية');
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. DYNAMIC PROCEDURAL ARTWORK GENERATOR (HTML5 Canvas)
+    //    Generates crisp, high-craft artwork for both 2D cards & 3D textures!
+    // -----------------------------------------------------------------------
+    function renderDesignToCanvas(product, options = {}) {
+      const canvas = document.createElement('canvas');
+      const isWide = product.designVariant === 'line_art' || product.type3D === 'wallet' || product.type3D === 'flask' || product.type3D === 'mug';
+      canvas.width = isWide ? 1024 : 768;
+      canvas.height = isWide ? 680 : 1024;
+      const ctx = canvas.getContext('2d');
+
+      const customText = (options.text !== undefined && options.text.trim() !== '') ? options.text : product.defaultText;
+      const customDate = (options.date !== undefined) ? options.date : product.defaultDate;
+      const userImg = options.userImage || loadedProductImageElements[product.id] || null;
+      const realProductPhoto = loadedProductImageElements[product.id] || null;
+
+      ctx.save();
+
+      // If a real product photo is assigned and no live custom text override is typed, render real photo prominently
+      if (realProductPhoto && !options.forceDesignCanvas) {
+        const bgGrad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+        bgGrad.addColorStop(0, '#0F172A');
+        bgGrad.addColorStop(1, '#1E293B');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Fit real product photo cleanly inside frame/card
+        const pad = 36;
+        const availW = canvas.width - pad * 2;
+        const availH = canvas.height - pad * 2;
+        const scale = Math.min(availW / realProductPhoto.width, availH / realProductPhoto.height);
+        const drawW = realProductPhoto.width * scale;
+        const drawH = realProductPhoto.height * scale;
+        const drawX = (canvas.width - drawW) / 2;
+        const drawY = (canvas.height - drawH) / 2;
+
+        ctx.drawImage(realProductPhoto, drawX, drawY, drawW, drawH);
+        ctx.restore();
+        return canvas;
+      }
+
+      switch (product.designVariant) {
+        // --- NEW VARIANTS FOR BATCH 4 ---
+        case 'collage_moon_yellow': {
+          ctx.fillStyle = '#F7C96B';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          // Top left main photo
+          drawRoundedPhotoPlaceholder(ctx, 45, 45, 310, 340, userImg, '#FDE68A');
+
+          // Top right Arabic quote
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = 'bold 46px Cairo, sans-serif';
+          ctx.fillText('في سماء', 555, 165);
+          ctx.fillText('ليلي انت القمر', 555, 230);
+          ctx.fillText('يا قمري ❤️', 555, 295);
+
+          // Middle row 4 small photos
+          for (let i = 0; i < 4; i++) {
+            drawRoundedPhotoPlaceholder(ctx, 45 + i * 172, 410, 158, 175, userImg, '#FEF3C7');
+          }
+          // Lower row 2 medium photos
+          drawRoundedPhotoPlaceholder(ctx, 45, 605, 330, 220, userImg, '#FDE68A');
+          drawRoundedPhotoPlaceholder(ctx, 395, 605, 330, 220, userImg, '#FDE68A');
+          // Bottom row 4 mini photos
+          for (let i = 0; i < 4; i++) {
+            drawRoundedPhotoPlaceholder(ctx, 45 + i * 172, 845, 158, 140, userImg, '#FEF3C7');
+          }
+          break;
+        }
+
+        case 'collage_bears_friends': {
+          ctx.fillStyle = '#0D0E12';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          // 4 corner photo slots
+          drawRoundedPhotoPlaceholder(ctx, 50, 50, 210, 260, userImg, '#1E293B');
+          drawRoundedPhotoPlaceholder(ctx, 508, 50, 210, 260, userImg, '#1E293B');
+          drawRoundedPhotoPlaceholder(ctx, 50, 710, 210, 260, userImg, '#1E293B');
+          drawRoundedPhotoPlaceholder(ctx, 508, 710, 210, 260, userImg, '#1E293B');
+
+          // Center photo
+          drawRoundedPhotoPlaceholder(ctx, 290, 385, 188, 220, userImg, '#334155');
+
+          // Cute Ice Bear & Red Heart Top Center
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.arc(384, 175, 68, 0, Math.PI * 2);
+          ctx.fill();
+          drawFilledHeart(ctx, 420, 155, 52, '#DC2626');
+
+          // Arabic Friendship Quotes
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#F8FAFC';
+          ctx.font = 'bold 34px Cairo, sans-serif';
+          ctx.fillText(customText, 165, 455);
+          ctx.font = 'bold 28px Cairo, sans-serif';
+          ctx.fillText(customDate || 'قلوب الأصدقاء أوطان آمنة', 600, 455);
+          break;
+        }
+
+        case 'collage_happy_part': {
+          ctx.fillStyle = '#0B0C0E';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          // 4 main photos in 2x2 layout
+          drawRoundedPhotoPlaceholder(ctx, 55, 55, 285, 405, userImg, '#27272A');
+          drawRoundedPhotoPlaceholder(ctx, 428, 55, 285, 405, userImg, '#27272A');
+          drawRoundedPhotoPlaceholder(ctx, 55, 560, 285, 405, userImg, '#27272A');
+          drawRoundedPhotoPlaceholder(ctx, 428, 560, 285, 405, userImg, '#27272A');
+
+          // Center Ice Bear + Heart
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.arc(384, 510, 58, 0, Math.PI * 2);
+          ctx.fill();
+          drawFilledHeart(ctx, 412, 495, 42, '#E11D48');
+
+          // Strip captions
+          ctx.fillStyle = '#D99B66';
+          ctx.fillRect(85, 490, 225, 42);
+          ctx.fillStyle = '#111827';
+          ctx.font = 'bold 18px Cairo, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(customDate || 'هي لي حياة أكثر من كونها صديقتي', 197, 517);
+
+          ctx.fillStyle = '#E2E8F0';
+          ctx.fillRect(458, 490, 225, 42);
+          ctx.fillStyle = '#111827';
+          ctx.fillText('تباهت بك الأزهار.. يا سيد الورد', 570, 517);
+          break;
+        }
+
+        case 'collage_birthday_moon': {
+          ctx.fillStyle = '#090A0F';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          // Full Moon top left
+          const mGrad = ctx.createRadialGradient(135, 135, 15, 135, 135, 85);
+          mGrad.addColorStop(0, '#F1F5F9');
+          mGrad.addColorStop(1, '#64748B');
+          ctx.fillStyle = mGrad;
+          ctx.beginPath();
+          ctx.arc(135, 135, 85, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Stars
+          ctx.fillStyle = '#F8FAFC';
+          for (let s = 0; s < 35; s++) {
+            ctx.fillRect(Math.random() * canvas.width, Math.random() * 340, 3, 3);
+          }
+
+          // Calligraphy Birthday Header
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = 'italic bold 42px Georgia, serif';
+          ctx.fillText('All I wish for you is', 475, 115);
+          ctx.fillText('Thousand reasons', 475, 180);
+          ctx.fillText(customText, 475, 248);
+
+          // 3x4 Grid of Birthday Photos
+          const cols = 4;
+          const rows = 3;
+          const w = 152;
+          const h = 195;
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              drawRoundedPhotoPlaceholder(ctx, 50 + c * 172, 335 + r * 215, w, h, userImg, '#1E293B');
+            }
+          }
+          break;
+        }
+
+        case 'collage_memories_strip':
+        case 'collage_poetic_9': {
+          ctx.fillStyle = '#0F1015';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          const w = 200;
+          const h = 265;
+          for (let r = 0; r < 3; r++) {
+            for (let c = 0; c < 3; c++) {
+              const px = 55 + c * 228;
+              const py = 55 + r * 310;
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(px - 6, py - 6, w + 12, h + 12);
+              drawRoundedPhotoPlaceholder(ctx, px, py, w, h, userImg, '#334155');
+            }
+          }
+
+          // Floating Arabic label tags
+          ctx.fillStyle = '#C89D6C';
+          ctx.fillRect(220, 335, 328, 46);
+          ctx.fillStyle = '#0F172A';
+          ctx.font = 'bold 26px Cairo, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(customText, 384, 366);
+
+          ctx.fillStyle = '#F8FAFC';
+          ctx.fillRect(190, 935, 388, 44);
+          ctx.fillStyle = '#0F172A';
+          ctx.font = 'bold 22px Cairo, sans-serif';
+          ctx.fillText(customDate || 'قمر • فراشة • متألقة', 384, 964);
+          break;
+        }
+
+        case 'collage_wedding_music': {
+          ctx.fillStyle = '#0B0C10';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          // 8 outer wedding photo frames + center music player
+          const coords = [
+            [45, 45], [275, 45], [505, 45],
+            [45, 365],            [505, 365],
+            [45, 685], [275, 685], [505, 685]
+          ];
+          coords.forEach(([x, y]) => {
+            drawRoundedPhotoPlaceholder(ctx, x, y, 215, 275, userImg, '#1E293B');
+          });
+
+          // Center Music Widget
+          ctx.fillStyle = '#18181B';
+          ctx.strokeStyle = '#D4AF37';
+          ctx.lineWidth = 3;
+          ctx.fillRect(275, 395, 215, 215);
+          ctx.strokeRect(275, 395, 215, 215);
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.textAlign = 'center';
+          ctx.font = 'bold 20px Amiri, serif';
+          ctx.fillText(customText, 382, 485);
+          ctx.font = 'bold 28px Cairo, sans-serif';
+          ctx.fillText('⏮   ⏸   ⏭', 382, 560);
+          break;
+        }
+
+        case 'collage_birthday_heart_16': {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          // Outer border ring of 16 mini photos (5 top, 5 bottom, 3 left, 3 right)
+          const mini = 122;
+          const gap = 14;
+          for (let c = 0; c < 5; c++) {
+            drawRoundedPhotoPlaceholder(ctx, 48 + c * (mini + gap), 45, mini, mini, userImg, '#CBD5E1');
+            drawRoundedPhotoPlaceholder(ctx, 48 + c * (mini + gap), 855, mini, mini, userImg, '#CBD5E1');
+          }
+          for (let r = 1; r <= 4; r++) {
+            drawRoundedPhotoPlaceholder(ctx, 48, 45 + r * (mini + gap), mini, mini, userImg, '#CBD5E1');
+            drawRoundedPhotoPlaceholder(ctx, 48 + 4 * (mini + gap), 45 + r * (mini + gap), mini, mini, userImg, '#CBD5E1');
+          }
+
+          // Center Cosmic Dark Backdrop + Heart Photo
+          ctx.fillStyle = '#29221C';
+          ctx.fillRect(190, 188, 388, 645);
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.textAlign = 'center';
+          ctx.font = 'bold 26px Cairo, sans-serif';
+          ctx.fillText('Happy birthday to you my', 384, 240);
+          ctx.fillText('L❤️VE', 384, 278);
+
+          // White Ribbon Banner with Name
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(235, 295, 298, 44);
+          ctx.fillStyle = '#7F1D1D';
+          ctx.font = '900 30px Georgia, serif';
+          ctx.fillText(customText.toUpperCase(), 384, 327);
+
+          // Center Heart Frame
+          drawFilledHeart(ctx, 384, 380, 290, '#D4AF37');
+          drawFilledHeart(ctx, 384, 390, 270, '#475569');
+          if (userImg) {
+            drawCircularImage(ctx, userImg, 384, 515, 115);
+          }
+
+          // Date at bottom
+          ctx.fillStyle = '#FCA5A5';
+          ctx.font = 'bold 30px Cairo, sans-serif';
+          ctx.fillText(customDate || '10_October_2026', 384, 795);
+          break;
+        }
+
+        case 'mugs_couple_bears': {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#0F172A';
+          ctx.font = 'bold 48px Amiri, serif';
+          ctx.fillText(customText, 512, 165);
+
+          // Cute Bear + Red Heart illustration
+          ctx.fillStyle = '#E2E8F0';
+          ctx.strokeStyle = '#1E293B';
+          ctx.lineWidth = 6;
+          ctx.beginPath();
+          ctx.arc(512, 410, 145, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          drawFilledHeart(ctx, 565, 375, 105, '#DC2626');
+          break;
+        }
+
+        case 'flask_silver_heart': {
+          ctx.fillStyle = '#111318';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          // Metallic silver/platinum laser engraving
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#E2E8F0';
+          ctx.font = 'bold 92px Amiri, serif';
+          ctx.fillText(customText, canvas.width / 2, 315);
+
+          drawFilledHeart(ctx, canvas.width / 2, 405, 85, '#CBD5E1');
+          break;
+        }
+
+        // 1. White Nikah / Wedding Frame
+        case 'nikah_white': {
+          ctx.fillStyle = '#F7F5EE';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          // Ornate botanical double border
+          ctx.strokeStyle = '#6B827A';
+          ctx.lineWidth = 6;
+          ctx.strokeRect(44, 44, canvas.width - 88, canvas.height - 88);
+          ctx.lineWidth = 2;
+          ctx.strokeRect(62, 62, canvas.width - 124, canvas.height - 124);
+
+          // Decorative corner leaves
+          ctx.fillStyle = '#8FA69D';
+          [[62, 62], [canvas.width - 62, 62], [62, canvas.height - 62], [canvas.width - 62, canvas.height - 62]].forEach(([x, y]) => {
+            ctx.beginPath();
+            ctx.arc(x, y, 18, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#1E293B';
+          ctx.font = 'bold 48px Amiri, serif';
+          ctx.fillText('بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ', canvas.width / 2, 165);
+
+          ctx.font = '30px Amiri, serif';
+          ctx.fillStyle = '#334155';
+          ctx.fillText('وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا', canvas.width / 2, 240);
+          ctx.fillText('وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً', canvas.width / 2, 290);
+
+          ctx.font = 'italic 22px Georgia, serif';
+          ctx.fillStyle = '#64748B';
+          ctx.fillText('And of His signs is that He created for you mates', canvas.width / 2, 355);
+
+          ctx.font = 'bold 38px Amiri, serif';
+          ctx.fillStyle = '#0F172A';
+          ctx.fillText('وَخَلَقْنَاكُمْ أَزْوَاجًا', canvas.width / 2, 445);
+
+          // Couple Names
+          ctx.font = 'bold 68px Amiri, serif';
+          ctx.fillStyle = '#1E293B';
+          ctx.fillText(customText, canvas.width / 2, 545);
+
+          // Date
+          if (customDate) {
+            ctx.font = 'bold 34px Cairo, sans-serif';
+            ctx.fillStyle = '#475569';
+            ctx.fillText(customDate, canvas.width / 2, 615);
+          }
+
+          // Signature lines & Fingerprint Heart
+          ctx.strokeStyle = '#64748B';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([8, 6]);
+          ctx.beginPath();
+          ctx.moveTo(150, 670); ctx.lineTo(310, 670);
+          ctx.moveTo(458, 670); ctx.lineTo(618, 670);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          drawHeartOutline(ctx, canvas.width / 2, 770, 62, '#334155', 4);
+          if (userImg) {
+            drawCircularImage(ctx, userImg, canvas.width / 2, 775, 48);
+          }
+          break;
+        }
+
+        // 2. Black & Gold Marriage Frame
+        case 'nikah_black': {
+          ctx.fillStyle = '#0D0F12';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          ctx.strokeStyle = '#D4AF37';
+          ctx.lineWidth = 4;
+          ctx.strokeRect(36, 36, canvas.width - 72, canvas.height - 72);
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#F8FAFC';
+          ctx.font = 'bold 64px Amiri, serif';
+          ctx.fillText('وَخَلَقْنَاكُمْ أَزْوَاجًا', canvas.width / 2, 160);
+
+          ctx.font = '24px Cairo, sans-serif';
+          ctx.fillStyle = '#CBD5E1';
+          ctx.fillText('And we created you in pairs • Surah An Naba 78:08', canvas.width / 2, 220);
+
+          ctx.font = 'italic 34px Georgia, serif';
+          ctx.fillStyle = '#F3E5AB';
+          ctx.fillText('Happy Marriage Life', canvas.width / 2, 290);
+
+          ctx.font = 'bold 62px Amiri, serif';
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillText(customText, canvas.width / 2, 390);
+
+          if (customDate) {
+            ctx.font = 'bold 34px Cairo, sans-serif';
+            ctx.fillStyle = '#D4AF37';
+            ctx.fillText(customDate, canvas.width / 2, 460);
+          }
+
+          // [Photo 1] + [Photo 2] = [Heart]
+          ctx.fillStyle = '#F8FAFC';
+          ctx.fillRect(145, 515, 130, 130);
+          ctx.fillRect(340, 515, 130, 130);
+          if (userImg) {
+            ctx.drawImage(userImg, 145, 515, 130, 130);
+            ctx.drawImage(userImg, 340, 515, 130, 130);
+          }
+          ctx.font = 'bold 54px Cairo, sans-serif';
+          ctx.fillText('+', 307, 598);
+          ctx.fillText('=', 505, 598);
+          drawFilledHeart(ctx, 595, 565, 52, '#E11D48');
+
+          ctx.font = 'bold 42px Amiri, serif';
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillText('بَارَكَ اللَّهُ لَهُمَا وَبَارَكَ عَلَيْهِمَا وَجَمَعَ بَيْنَهُمَا فِي خَيْرٍ', canvas.width / 2, 765);
+          break;
+        }
+
+        // 3. Moon Phase & Spotify Code Frame
+        case 'moon_spotify': {
+          ctx.fillStyle = '#121316';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#F8FAFC';
+          ctx.font = 'bold 52px Amiri, serif';
+          ctx.fillText(customText, canvas.width / 2, 165);
+
+          ctx.font = '32px Cairo, sans-serif';
+          ctx.fillStyle = '#E2E8F0';
+          ctx.fillText(customDate || '5.8.2000      16.5.2002', canvas.width / 2, 265);
+
+          // Left & Right Half Moons
+          drawMoonPhase(ctx, 235, 500, 125, 'left');
+          drawMoonPhase(ctx, 535, 500, 125, 'right');
+
+          // Spotify Soundwave Bar
+          drawSpotifyCode(ctx, canvas.width / 2, 790, '#FFFFFF');
+          break;
+        }
+
+        // 4. Fingerprint Heart & Soundwave Frame
+        case 'fingerprint': {
+          ctx.fillStyle = '#FAF9F6';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#0F172A';
+          ctx.font = 'italic bold 54px Amiri, serif';
+          ctx.fillText(customText, canvas.width / 2, 150);
+
+          // Stylized Fingerprint Heart
+          drawFingerprintHeart(ctx, canvas.width / 2, 435, 180);
+
+          ctx.font = 'bold 34px Amiri, serif';
+          ctx.fillStyle = '#1E293B';
+          ctx.fillText('أثرُ قلوبٍ لا يُمحى أبداً ♥', canvas.width / 2, 710);
+
+          if (customDate) {
+            ctx.font = 'bold 28px Cairo, sans-serif';
+            ctx.fillText(customDate, canvas.width / 2, 770);
+          }
+
+          drawQRCodeMock(ctx, 90, 815, 115);
+          drawSoundwave(ctx, 240, 872, 430, '#0F172A');
+          break;
+        }
+
+        // 5. Calendar & QR Music Frame
+        case 'calendar_qr': {
+          ctx.fillStyle = '#F8FAFC';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          // Mini Calendar Top Left
+          ctx.fillStyle = '#0F172A';
+          ctx.font = 'bold 30px Cairo, sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText(customDate || 'May 2026', 350, 130);
+
+          ctx.font = '20px Cairo, sans-serif';
+          ctx.textAlign = 'center';
+          for (let r = 0; r < 4; r++) {
+            for (let c = 0; c < 7; c++) {
+              const day = r * 7 + c + 1;
+              const x = 95 + c * 38;
+              const y = 185 + r * 42;
+              if (day === 18) {
+                drawFilledHeart(ctx, x, y - 8, 13, '#E11D48');
+              } else {
+                ctx.fillStyle = '#334155';
+                ctx.fillText(String(day), x, y);
+              }
+            }
+          }
+
+          // Photo Cards
+          drawRoundedPhotoPlaceholder(ctx, 405, 100, 275, 365, userImg, '#38BDF8');
+          drawRoundedPhotoPlaceholder(ctx, 88, 390, 275, 365, userImg, '#F472B6');
+
+          // Dedication Text & QR
+          ctx.fillStyle = '#0F172A';
+          ctx.font = 'bold 32px Amiri, serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(customText, 540, 545);
+          drawQRCodeMock(ctx, 485, 595, 115);
+
+          // Music Player Controls Bottom
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(95, 835); ctx.lineTo(670, 835);
+          ctx.stroke();
+          ctx.fillStyle = '#0F172A';
+          ctx.beginPath();
+          ctx.arc(165, 835, 9, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.font = 'bold 42px Cairo, sans-serif';
+          ctx.fillText('⏮     ⏸     ⏭', canvas.width / 2, 925);
+          break;
+        }
+
+        // 6. Home Dua Calligraphy Frame
+        case 'home_dua': {
+          ctx.fillStyle = '#F7F6F2';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#111827';
+          ctx.font = 'bold 84px Amiri, serif';
+          const words = customText.split(' ');
+          if (words.length >= 4) {
+            const mid = Math.ceil(words.length / 2);
+            ctx.fillText(words.slice(0, mid).join(' '), canvas.width / 2, 370);
+            ctx.fillText(words.slice(mid).join(' '), canvas.width / 2, 510);
+          } else {
+            ctx.fillText(customText, canvas.width / 2, 440);
+          }
+
+          // Gold Tashkeel accents
+          ctx.fillStyle = '#D4AF37';
+          ctx.font = 'bold 54px Amiri, serif';
+          ctx.fillText('﴾  ﴿', canvas.width / 2, 640);
+          break;
+        }
+
+        // 7. My Friend 9-Photo Collage
+        case 'my_friend': {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#0F172A';
+          ctx.font = 'italic bold 66px Georgia, serif';
+          ctx.fillText(customText, canvas.width / 2, 125);
+
+          // 3x3 B&W Grid
+          const pad = 65;
+          const gap = 14;
+          const cellW = (canvas.width - pad * 2 - gap * 2) / 3;
+          const cellH = 215;
+          for (let r = 0; r < 3; r++) {
+            for (let c = 0; c < 3; c++) {
+              const x = pad + c * (cellW + gap);
+              const y = 175 + r * (cellH + gap);
+              ctx.fillStyle = (r + c) % 2 === 0 ? '#1E293B' : '#334155';
+              ctx.fillRect(x, y, cellW, cellH);
+              if (userImg) {
+                ctx.save();
+                ctx.filter = 'grayscale(100%)';
+                ctx.drawImage(userImg, x, y, cellW, cellH);
+                ctx.restore();
+              } else {
+                ctx.fillStyle = '#94A3B8';
+                ctx.font = '26px Cairo, sans-serif';
+                ctx.fillText('♥', x + cellW / 2, y + cellH / 2 + 8);
+              }
+            }
+          }
+
+          ctx.fillStyle = '#0F172A';
+          ctx.font = 'bold 34px Cairo, sans-serif';
+          ctx.fillText('🤝  ' + (customDate || 'Best Friends Forever'), canvas.width / 2, 935);
+          break;
+        }
+
+        // 8. Modern 3-Piece Line Art Set
+        case 'line_art': {
+          ctx.fillStyle = '#E8DFCE';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          // Three vertical panels
+          const panelW = 290;
+          const panelH = 540;
+          const startX = 48;
+          for (let i = 0; i < 3; i++) {
+            const px = startX + i * 320;
+            ctx.fillStyle = '#F3ECE0';
+            ctx.fillRect(px, 70, panelW, panelH);
+            ctx.strokeStyle = '#111827';
+            ctx.lineWidth = 10;
+            ctx.strokeRect(px, 70, panelW, panelH);
+          }
+
+          // Center quote
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#111827';
+          ctx.font = 'italic bold 42px Georgia, serif';
+          ctx.fillText('Together', 512, 265);
+          ctx.font = 'bold 18px Cairo, sans-serif';
+          ctx.fillText('IS OUR FAVOURITE', 512, 330);
+          ctx.font = 'italic bold 40px Georgia, serif';
+          ctx.fillText('place to be', 512, 395);
+
+          // Minimalist Line Art curves on left and right panels
+          ctx.strokeStyle = '#1E293B';
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.arc(193, 330, 85, 0.2, Math.PI * 1.4);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(832, 330, 85, Math.PI * 0.6, Math.PI * 1.8);
+          ctx.stroke();
+          break;
+        }
+
+        // 9. Anatomical Heart & Hands Calendar Frame
+        case 'anatomical_heart': {
+          ctx.fillStyle = '#0F1115';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          drawFilledHeart(ctx, canvas.width / 2, 310, 130, '#F8FAFC');
+          drawFilledHeart(ctx, canvas.width / 2, 315, 110, '#0F1115');
+          drawFilledHeart(ctx, canvas.width / 2, 320, 85, '#F8FAFC');
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#F8FAFC';
+          ctx.font = 'bold 44px Amiri, serif';
+          ctx.fillText(customText, canvas.width / 2, 575);
+
+          if (customDate) {
+            ctx.font = 'bold 30px Cairo, sans-serif';
+            ctx.fillStyle = '#D4AF37';
+            ctx.fillText(customDate, canvas.width / 2, 650);
+          }
+
+          drawQRCodeMock(ctx, 130, 720, 125, true);
+          ctx.fillStyle = '#E2E8F0';
+          ctx.font = '24px Cairo, sans-serif';
+          ctx.fillText('1  2  3  4  5  6  7', 470, 760);
+          ctx.fillText('8  9 10 11 12 13 14', 470, 800);
+          ctx.fillText('15 16 17 18 19 ♥ 21', 470, 840);
+          break;
+        }
+
+        // 10. Leather Wallets (Exterior & Interior)
+        case 'wallet_exterior':
+        case 'wallet_interior': {
+          const isBlack = options.color === 'black';
+          ctx.fillStyle = isBlack ? '#1C1E22' : '#7C4D2B';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          // Leather grain dots
+          ctx.fillStyle = isBlack ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.06)';
+          for (let i = 0; i < 1800; i++) {
+            ctx.fillRect(Math.random() * canvas.width, Math.random() * canvas.height, 2, 2);
+          }
+
+          // Stitched border
+          ctx.strokeStyle = isBlack ? '#475569' : '#D99B66';
+          ctx.lineWidth = 4;
+          ctx.setLineDash([12, 8]);
+          ctx.strokeRect(36, 36, canvas.width - 72, canvas.height - 72);
+          ctx.setLineDash([]);
+
+          if (product.designVariant === 'wallet_interior') {
+            // Card slots lines
+            ctx.fillStyle = '#111827';
+            ctx.fillRect(90, 110, canvas.width - 180, 18);
+            ctx.fillRect(90, 185, canvas.width - 180, 18);
+            ctx.fillRect(90, 260, canvas.width - 180, 18);
+          }
+
+          // Laser Engraved Text
+          ctx.textAlign = 'center';
+          ctx.fillStyle = isBlack ? '#E2E8F0' : '#1E1108';
+          ctx.font = product.designVariant === 'wallet_interior' ? 'bold 56px Amiri, serif' : 'bold 115px Amiri, serif';
+          ctx.fillText(customText, canvas.width / 2, product.designVariant === 'wallet_interior' ? 430 : 370);
+
+          if (customDate) {
+            ctx.font = 'bold 38px Cairo, sans-serif';
+            ctx.fillText(customDate, canvas.width / 2, 515);
+          }
+          break;
+        }
+
+        // 11. Engraved Lockets & Photo Necklaces
+        case 'locket_round': {
+          const grad = ctx.createRadialGradient(384, 512, 50, 384, 512, 450);
+          grad.addColorStop(0, '#F5D77F');
+          grad.addColorStop(0.6, '#C89D28');
+          grad.addColorStop(1, '#7A5908');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          ctx.strokeStyle = '#3B2803';
+          ctx.lineWidth = 14;
+          ctx.beginPath();
+          ctx.arc(canvas.width / 2, canvas.height / 2, 310, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#1C1202';
+          ctx.font = 'bold 88px Amiri, serif';
+          const parts = customText.split(' ');
+          if (parts.length >= 3) {
+            ctx.fillText(parts.slice(0, 2).join(' '), canvas.width / 2, 465);
+            ctx.fillText(parts.slice(2).join(' '), canvas.width / 2, 585);
+          } else {
+            ctx.fillText(customText, canvas.width / 2, 525);
+          }
+
+          // Enamel Red Heart
+          drawFilledHeart(ctx, 255, 580, 32, '#DC2626');
+          break;
+        }
+
+        case 'pendant_photo': {
+          ctx.fillStyle = '#F3E5AB';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          if (userImg) {
+            ctx.drawImage(userImg, 60, 60, canvas.width - 120, canvas.height - 120);
+          } else {
+            const g = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            g.addColorStop(0, '#D97706');
+            g.addColorStop(1, '#78350F');
+            ctx.fillStyle = g;
+            ctx.fillRect(60, 60, canvas.width - 120, canvas.height - 120);
+            ctx.fillStyle = '#FFFBEB';
+            ctx.font = 'bold 54px Amiri, serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(customText, canvas.width / 2, canvas.height / 2);
+          }
+          break;
+        }
+
+        // 12. Thermal Flasks
+        case 'flask_ramadan':
+        case 'flask_quote': {
+          ctx.fillStyle = '#12151C';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#E8C872';
+          ctx.font = 'bold 68px Amiri, serif';
+          ctx.fillText(customText, canvas.width / 2, 340);
+
+          if (product.designVariant === 'flask_ramadan') {
+            ctx.font = '42px Cairo, sans-serif';
+            ctx.fillText('✨ 🌙 ✨', canvas.width / 2, 220);
+            ctx.fillText('♥   ♥', canvas.width / 2, 450);
+          }
+          break;
+        }
+
+        // 13. Ceramic Mug
+        case 'mug_photo': {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          // Watercolor splash circle
+          const splash = ctx.createRadialGradient(512, 340, 40, 512, 340, 260);
+          splash.addColorStop(0, '#FDE68A');
+          splash.addColorStop(0.6, '#A7F3D0');
+          splash.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.fillStyle = splash;
+          ctx.beginPath();
+          ctx.arc(512, 340, 260, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (userImg) {
+            drawCircularImage(ctx, userImg, 512, 330, 175);
+          } else {
+            ctx.fillStyle = '#0F172A';
+            ctx.font = 'bold 54px Amiri, serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(customText, 512, 350);
+          }
+          break;
+        }
+
+        // 14. Couples Keychains
+        case 'kc_butterfly_bw':
+        case 'kc_butterfly_blue':
+        case 'kc_stitch':
+        case 'kc_love':
+        case 'kc_date': {
+          const darkBg = product.designVariant === 'kc_date' || options.color === 'black';
+          ctx.fillStyle = darkBg ? '#111827' : '#F8FAFC';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          ctx.textAlign = 'center';
+          if (product.designVariant === 'kc_butterfly_blue') {
+            // Blue butterfly wing
+            ctx.fillStyle = '#0284C7';
+            ctx.beginPath();
+            ctx.ellipse(384, 380, 190, 240, -0.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#38BDF8';
+            ctx.beginPath();
+            ctx.ellipse(384, 380, 120, 160, -0.2, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (product.designVariant === 'kc_butterfly_bw') {
+            ctx.fillStyle = '#0F172A';
+            ctx.beginPath();
+            ctx.ellipse(384, 380, 190, 240, 0.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#F8FAFC';
+            ctx.beginPath();
+            ctx.arc(360, 340, 35, 0, Math.PI * 2);
+            ctx.arc(410, 430, 28, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (product.designVariant === 'kc_stitch') {
+            ctx.fillStyle = '#3B82F6';
+            ctx.beginPath();
+            ctx.arc(384, 410, 170, 0, Math.PI * 2);
+            ctx.fill();
+            drawFilledHeart(ctx, 560, 210, 34, '#E11D48');
+          } else if (product.designVariant === 'kc_love') {
+            ctx.fillStyle = '#0F172A';
+            ctx.font = '900 120px Cairo, sans-serif';
+            ctx.fillText('LOVE', 384, 340);
+            ctx.fillStyle = '#D97706';
+            ctx.fillRect(304, 430, 160, 140);
+          } else if (product.designVariant === 'kc_date') {
+            ctx.fillStyle = '#D99B52';
+            ctx.fillRect(140, 210, 488, 110);
+            ctx.fillStyle = '#111827';
+            ctx.font = 'bold 54px Cairo, sans-serif';
+            ctx.fillText('تاريخ بدايتنا', 384, 282);
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = 'bold 64px Cairo, sans-serif';
+            ctx.fillText(customDate || '1/6/2025', 384, 430);
+            drawFilledHeart(ctx, 384, 515, 42, '#DC2626');
+          }
+
+          ctx.fillStyle = darkBg ? '#F3E5AB' : '#0F172A';
+          ctx.font = 'bold 42px Amiri, serif';
+          ctx.fillText(customText, 384, 720);
+          break;
+        }
+
+        // 15. Baby Welcome Embroidered Set
+        case 'baby_set':
+        default: {
+          ctx.fillStyle = '#FFFDF9';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          ctx.strokeStyle = '#D4AF37';
+          ctx.lineWidth = 8;
+          ctx.strokeRect(48, 48, canvas.width - 96, canvas.height - 96);
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#D4AF37';
+          ctx.font = 'bold 72px Cairo, sans-serif';
+          ctx.fillText('👑', canvas.width / 2, 260);
+
+          ctx.fillStyle = '#1E293B';
+          ctx.font = 'bold 64px Amiri, serif';
+          ctx.fillText(customText, canvas.width / 2, 410);
+
+          ctx.font = '32px Cairo, sans-serif';
+          ctx.fillStyle = '#64748B';
+          ctx.fillText('طقم استقبال مولود قطن 100% تطريز ذهبي', canvas.width / 2, 510);
+          if (customDate) {
+            ctx.fillText(customDate, canvas.width / 2, 580);
+          }
+          break;
+        }
+      }
+
+      ctx.restore();
+      return canvas;
+    }
+
+    // Helper Canvas Drawing Functions
+    function drawFilledHeart(ctx, x, y, size, color) {
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      const topCurveHeight = size * 0.3;
+      ctx.moveTo(x, y + topCurveHeight);
+      ctx.bezierCurveTo(x, y, x - size / 2, y, x - size / 2, y + topCurveHeight);
+      ctx.bezierCurveTo(x - size / 2, y + (size + topCurveHeight) / 2, x, y + (size + topCurveHeight) / 1.2, x, y + size);
+      ctx.bezierCurveTo(x, y + (size + topCurveHeight) / 1.2, x + size / 2, y + (size + topCurveHeight) / 2, x + size / 2, y + topCurveHeight);
+      ctx.bezierCurveTo(x + size / 2, y, x, y, x, y + topCurveHeight);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawHeartOutline(ctx, x, y, size, color, lw = 3) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lw;
+      ctx.beginPath();
+      const topCurveHeight = size * 0.3;
+      ctx.moveTo(x, y + topCurveHeight);
+      ctx.bezierCurveTo(x, y, x - size / 2, y, x - size / 2, y + topCurveHeight);
+      ctx.bezierCurveTo(x - size / 2, y + (size + topCurveHeight) / 2, x, y + (size + topCurveHeight) / 1.2, x, y + size);
+      ctx.bezierCurveTo(x, y + (size + topCurveHeight) / 1.2, x + size / 2, y + (size + topCurveHeight) / 2, x + size / 2, y + topCurveHeight);
+      ctx.bezierCurveTo(x + size / 2, y, x, y, x, y + topCurveHeight);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawMoonPhase(ctx, cx, cy, r, side) {
+      ctx.save();
+      ctx.beginPath();
+      if (side === 'left') {
+        ctx.arc(cx, cy, r, Math.PI * 0.5, Math.PI * 1.5);
+      } else {
+        ctx.arc(cx, cy, r, Math.PI * 1.5, Math.PI * 0.5);
+      }
+      ctx.closePath();
+      const grad = ctx.createRadialGradient(cx, cy, 10, cx, cy, r);
+      grad.addColorStop(0, '#E2E8F0');
+      grad.addColorStop(0.7, '#94A3B8');
+      grad.addColorStop(1, '#475569');
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawSpotifyCode(ctx, cx, cy, color) {
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(cx - 175, cy, 24, 0, Math.PI * 2);
+      ctx.fill();
+      const heights = [18, 34, 48, 26, 54, 38, 22, 50, 42, 28, 46, 20, 36, 16];
+      heights.forEach((h, idx) => {
+        ctx.fillRect(cx - 130 + idx * 22, cy - h / 2, 10, h);
+      });
+      ctx.restore();
+    }
+
+    function drawFingerprintHeart(ctx, cx, cy, radius) {
+      ctx.save();
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 5;
+      for (let i = 1; i <= 9; i++) {
+        drawHeartOutline(ctx, cx, cy - radius * 0.45 + i * 7, radius * (i / 5.2), '#0F172A', 4);
+      }
+      ctx.restore();
+    }
+
+    function drawQRCodeMock(ctx, x, y, size, invert = false) {
+      ctx.save();
+      ctx.fillStyle = invert ? '#FFFFFF' : '#0F172A';
+      ctx.strokeStyle = invert ? '#FFFFFF' : '#0F172A';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(x, y, size, size);
+      const step = size / 6;
+      for (let r = 0; r < 6; r++) {
+        for (let c = 0; c < 6; c++) {
+          if ((r + c) % 2 === 0 || (r < 2 && c < 2)) {
+            ctx.fillRect(x + c * step + 3, y + r * step + 3, step - 6, step - 6);
+          }
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawSoundwave(ctx, x, y, width, color) {
+      ctx.save();
+      ctx.fillStyle = color;
+      const bars = 36;
+      const step = width / bars;
+      for (let i = 0; i < bars; i++) {
+        const h = 12 + Math.abs(Math.sin(i * 0.45)) * 58;
+        ctx.fillRect(x + i * step, y - h / 2, step * 0.55, h);
+      }
+      ctx.restore();
+    }
+
+    function drawRoundedPhotoPlaceholder(ctx, x, y, w, h, img, fallbackColor) {
+      ctx.save();
+      ctx.fillStyle = fallbackColor;
+      ctx.fillRect(x, y, w, h);
+      if (img) {
+        ctx.drawImage(img, x, y, w, h);
+      } else {
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        ctx.font = 'bold 42px Cairo, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('📸', x + w / 2, y + h / 2 + 12);
+      }
+      ctx.restore();
+    }
+
+    function drawCircularImage(ctx, img, cx, cy, r) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
+      ctx.drawImage(img, cx - r, cy - r, r * 2, r * 2);
+      ctx.restore();
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. CATALOG UI RENDERING
+    // -----------------------------------------------------------------------
+    function renderCategories() {
+      const container = document.getElementById('categoryTabs');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const isActive = activeCategory === cat.id;
+        return `
+          <button onclick="selectCategory('${cat.id}')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap flex items-center gap-2 transition ${
+            isActive
+              ? 'gold-gradient-bg text-brand-dark shadow-lg shadow-brand-gold/25'
+              : 'bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-800'
+          }">
+            <i class="fa-solid ${cat.icon}"></i>
+            <span>${cat.name}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(catId) {
+      activeCategory = catId;
+      renderCategories();
+      filterProducts();
+    }
+
+    function resetFilters() {
+      activeCategory = 'all';
+      document.getElementById('searchInput').value = '';
+      renderCategories();
+      filterProducts();
+    }
+
+    function filterProducts() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filtered = PRODUCTS.filter(p => {
+        const matchCat = activeCategory === 'all' || p.category === activeCategory;
+        const matchQuery = !query ||
+          p.title.toLowerCase().includes(query) ||
+          p.desc.toLowerCase().includes(query) ||
+          p.defaultText.toLowerCase().includes(query);
+        return matchCat && matchQuery;
+      });
+
+      const grid = document.getElementById('productsGrid');
+      const empty = document.getElementById('emptyState');
+      document.getElementById('visibleCount').textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = filtered.map(product => {
+        const previewCanvas = renderDesignToCanvas(product);
+        const dataUrl = previewCanvas.toDataURL('image/jpeg', 0.85);
+        const priceText = getProductPriceText(product.id);
+        const hasRealPhoto = Boolean(savedProductImages[product.id]);
+
+        return `
+          <article onclick="open3DStudio('${product.id}')" class="product-card rounded-3xl overflow-hidden cursor-pointer flex flex-col justify-between group">
+            <div>
+              <!-- Artwork Preview Container -->
+              <div class="relative h-60 bg-slate-950 overflow-hidden flex items-center justify-center p-3">
+                <img src="${dataUrl}" alt="${product.title}" class="max-h-full max-w-full object-contain rounded-xl shadow-lg group-hover:scale-105 transition-transform duration-500" />
+
+                <!-- Top Badge -->
+                <span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md border border-brand-gold/30 text-brand-goldLight text-[11px] font-bold">
+                  ${hasRealPhoto ? '✓ صورة حقيقية' : product.badge}
+                </span>
+
+                <!-- Quick Assign Photo Button on Card -->
+                <label onclick="event.stopPropagation()" class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-slate-900/85 hover:bg-brand-gold hover:text-brand-dark border border-white/15 text-slate-200 text-[11px] font-bold cursor-pointer transition flex items-center gap-1" title="إضافة صورة لهذا المنتج من جهازك">
+                  <i class="fa-solid fa-camera"></i>
+                  <span>${hasRealPhoto ? 'تغيير' : 'صورة'}</span>
+                  <input type="file" accept="image/*" onchange="handleSingleProductAssignFromModal('${product.id}', event)" class="hidden" />
+                </label>
+
+                <!-- Floating 3D Interactive Indicator -->
+                <span class="badge-3d absolute bottom-3 left-3 px-3 py-1.5 rounded-xl gold-gradient-bg text-brand-dark text-xs font-extrabold shadow-lg flex items-center gap-1.5">
+                  <i class="fa-solid fa-cube"></i>
+                  <span>معاينة 3D</span>
+                </span>
+              </div>
+
+              <!-- Card Details -->
+              <div class="p-4 sm:p-5">
+                <h3 class="font-extrabold text-white text-base leading-snug group-hover:text-brand-goldLight transition">
+                  ${product.title}
+                </h3>
+                <p class="text-xs text-slate-400 mt-2 line-clamp-2 leading-relaxed">
+                  ${product.desc}
+                </p>
+              </div>
+            </div>
+
+            <!-- Card Footer -->
+            <div class="px-4 sm:px-5 pb-4 pt-2 flex items-center justify-between border-t border-slate-800/70">
+              <span class="text-xs font-extrabold text-brand-gold">${priceText}</span>
+              <span class="text-xs font-bold text-slate-200 group-hover:text-brand-gold flex items-center gap-1 transition">
+                <span>خصّص واطلب</span>
+                <i class="fa-solid fa-arrow-left text-[10px]"></i>
+              </span>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. THREE.JS 3D INTERACTIVE PRODUCT ENGINE
+    // -----------------------------------------------------------------------
+    let scene, camera, renderer, controls, productGroup;
+    let animationFrameId = null;
+    let autoRotateEnabled = true;
+    let specialActionState = false; // e.g., locket open or wallet flipped
+    let locketHingeGroup = null;
+    let targetLocketAngle = 0;
+    let targetGroupRotationY = 0;
+
+    function initThreeJS() {
+      const container = document.getElementById('threeCanvasContainer');
+      if (renderer) return; // Already initialized
+
+      scene = new THREE.Scene();
+
+      const width = container.clientWidth || 600;
+      const height = container.clientHeight || 450;
+
+      camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
+      camera.position.set(0, 0.4, 6.2);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.25;
+      container.appendChild(renderer.domElement);
+
+      // OrbitControls for smooth 360 rotation & zoom
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.06;
+      controls.minDistance = 2.6;
+      controls.maxDistance = 10;
+      controls.autoRotate = true;
+      controls.autoRotateSpeed = 2.2;
+
+      // Studio Three-Point Lighting
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.75);
+      scene.add(ambientLight);
+
+      const keyLight = new THREE.DirectionalLight(0xfff5e4, 1.35);
+      keyLight.position.set(4, 6, 5);
+      keyLight.castShadow = true;
+      scene.add(keyLight);
+
+      const rimLight = new THREE.DirectionalLight(0xd4af37, 0.85);
+      rimLight.position.set(-5, 3, -4);
+      scene.add(rimLight);
+
+      const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.5);
+      fillLight.position.set(0, -4, 4);
+      scene.add(fillLight);
+
+      // Subtle Studio Pedestal Ring
+      const pedGeo = new THREE.CylinderGeometry(2.1, 2.25, 0.12, 48);
+      const pedMat = new THREE.MeshStandardMaterial({
+        color: 0x0f172a,
+        metalness: 0.7,
+        roughness: 0.25
+      });
+      const pedestal = new THREE.Mesh(pedGeo, pedMat);
+      pedestal.position.y = -2.15;
+      pedestal.receiveShadow = true;
+      scene.add(pedestal);
+
+      const goldRingGeo = new THREE.RingGeometry(2.05, 2.12, 64);
+      const goldRingMat = new THREE.MeshBasicMaterial({ color: 0xd4af37, side: THREE.DoubleSide });
+      const goldRing = new THREE.Mesh(goldRingGeo, goldRingMat);
+      goldRing.rotation.x = -Math.PI / 2;
+      goldRing.position.y = -2.08;
+      scene.add(goldRing);
+
+      productGroup = new THREE.Group();
+      scene.add(productGroup);
+
+      window.addEventListener('resize', onWindowResize);
+      animate3D();
+    }
+
+    function onWindowResize() {
+      const container = document.getElementById('threeCanvasContainer');
+      if (!container || !renderer || !camera) return;
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      if (w > 0 && h > 0) {
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      }
+    }
+
+    function animate3D() {
+      animationFrameId = requestAnimationFrame(animate3D);
+
+      // Smooth Locket Hinge Animation
+      if (locketHingeGroup) {
+        locketHingeGroup.rotation.y += (targetLocketAngle - locketHingeGroup.rotation.y) * 0.1;
+      }
+
+      if (controls) {
+        controls.autoRotate = autoRotateEnabled;
+        controls.update();
+      }
+      if (renderer && scene && camera) {
+        renderer.render(scene, camera);
+      }
+    }
+
+    // Build Procedural 3D Geometry tailored to each product category
+    function build3DProductMesh(product) {
+      // Clear previous mesh
+      while (productGroup.children.length > 0) {
+        productGroup.remove(productGroup.children[0]);
+      }
+      locketHingeGroup = null;
+      specialActionState = false;
+      targetLocketAngle = 0;
+
+      const customText = document.getElementById('customTextInput').value;
+      const customDate = document.getElementById('customDateInput').value;
+      const selectedColor = document.getElementById('customColorSelect').value === 'default'
+        ? product.defaultColor
+        : document.getElementById('customColorSelect').value;
+
+      const artCanvas = renderDesignToCanvas(product, {
+        text: customText,
+        date: customDate,
+        color: selectedColor,
+        userImage: uploadedUserImage
+      });
+      const artTexture = new THREE.CanvasTexture(artCanvas);
+      artTexture.anisotropy = 4;
+
+      const actionWrap = document.getElementById('special3DActionWrap');
+      const actionLabel = document.getElementById('special3DActionLabel');
+      actionWrap.classList.add('hidden');
+
+      // --- 1. 3D FRAME / TABLEAU ---
+      if (product.type3D === 'frame') {
+        const isWide = product.designVariant === 'line_art';
+        const w = isWide ? 3.4 : 2.3;
+        const h = isWide ? 2.2 : 3.0;
+        const depth = 0.18;
+        const borderThick = 0.16;
+
+        const frameColorHex = selectedColor === 'white' ? 0xf8fafc : (selectedColor === 'gold' ? 0xd4af37 : 0x111827);
+        const frameMat = new THREE.MeshStandardMaterial({
+          color: frameColorHex,
+          roughness: selectedColor === 'gold' ? 0.25 : 0.45,
+          metalness: selectedColor === 'gold' ? 0.85 : 0.15
+        });
+
+        // Top, Bottom, Left, Right frame moldings
+        const topBar = new THREE.Mesh(new THREE.BoxGeometry(w + borderThick * 2, borderThick, depth), frameMat);
+        topBar.position.y = h / 2 + borderThick / 2;
+        const botBar = topBar.clone();
+        botBar.position.y = -(h / 2 + borderThick / 2);
+
+        const leftBar = new THREE.Mesh(new THREE.BoxGeometry(borderThick, h, depth), frameMat);
+        leftBar.position.x = -(w / 2 + borderThick / 2);
+        const rightBar = leftBar.clone();
+        rightBar.position.x = w / 2 + borderThick / 2;
+
+        // Backing board
+        const backMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
+        const backMesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.04), backMat);
+        backMesh.position.z = -0.04;
+
+        // Artwork print plane
+        const artMat = new THREE.MeshStandardMaterial({ map: artTexture, roughness: 0.35 });
+        const artMesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), artMat);
+        artMesh.position.z = 0.01;
+
+        // Subtle reflective glass layer
+        const glassMat = new THREE.MeshPhysicalMaterial({
+          color: 0xffffff,
+          transparent: true,
+          opacity: 0.14,
+          roughness: 0.08,
+          metalness: 0.1,
+          reflectivity: 0.9
+        });
+        const glassMesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), glassMat);
+        glassMesh.position.z = 0.04;
+
+        productGroup.add(topBar, botBar, leftBar, rightBar, backMesh, artMesh, glassMesh);
+      }
+
+      // --- 2. 3D ENGRAVED LEATHER WALLET ---
+      else if (product.type3D === 'wallet') {
+        actionWrap.classList.remove('hidden');
+        actionLabel.textContent = 'اقلب المحفظة (الوجه / الداخل)';
+
+        const leatherColor = selectedColor === 'black' ? 0x181a1f : 0x7c4d2b;
+        const leatherMat = new THREE.MeshStandardMaterial({
+          color: leatherColor,
+          roughness: 0.65,
+          metalness: 0.08
+        });
+        const engravedMat = new THREE.MeshStandardMaterial({
+          map: artTexture,
+          roughness: 0.55
+        });
+
+        // Bifold two wings angled slightly like a real open/folded wallet
+        const leftWing = new THREE.Mesh(new THREE.BoxGeometry(1.55, 2.05, 0.12), engravedMat);
+        leftWing.position.set(-0.74, 0, 0.08);
+        leftWing.rotation.y = 0.18;
+
+        const rightWing = new THREE.Mesh(new THREE.BoxGeometry(1.55, 2.05, 0.12), leatherMat);
+        rightWing.position.set(0.74, 0, 0.08);
+        rightWing.rotation.y = -0.18;
+
+        // Spine fold
+        const spine = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 2.05, 16), leatherMat);
+        spine.position.set(0, 0, 0);
+
+        // Metallic snap button strap
+        const strap = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.34, 0.16), leatherMat);
+        strap.position.set(-1.35, 0, 0.15);
+        const snapBtn = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.11, 0.11, 0.05, 24),
+          new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.9, roughness: 0.2 })
+        );
+        snapBtn.rotation.x = Math.PI / 2;
+        snapBtn.position.set(-1.42, 0, 0.24);
+
+        productGroup.add(leftWing, rightWing, spine, strap, snapBtn);
+      }
+
+      // --- 3. 3D THERMAL FLASK ---
+      else if (product.type3D === 'flask') {
+        const bodyMat = new THREE.MeshStandardMaterial({
+          map: artTexture,
+          roughness: 0.35,
+          metalness: 0.35
+        });
+        const bodyMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 2.85, 48), bodyMat);
+        bodyMesh.position.y = -0.2;
+
+        // Metallic silver ring
+        const ringMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.92, roughness: 0.15 });
+        const ringMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.63, 0.63, 0.08, 48), ringMat);
+        ringMesh.position.y = 1.25;
+
+        // Smart LED Cap
+        const capMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.25, metalness: 0.5 });
+        const capMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.52, 48), capMat);
+        capMesh.position.y = 1.54;
+
+        productGroup.add(bodyMesh, ringMesh, capMesh);
+      }
+
+      // --- 4. 3D CERAMIC MUG & COUPLE BEAR MUGS ---
+      else if (product.type3D === 'mug' || product.type3D === 'couple_mugs') {
+        const mugMat = new THREE.MeshStandardMaterial({
+          map: artTexture,
+          roughness: 0.15,
+          metalness: 0.05
+        });
+        const innerMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.2 });
+        const handleMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.15 });
+
+        if (product.type3D === 'couple_mugs') {
+          // Two side-by-side mugs ("إلى متى يا لوز؟" & "إلى الأبد يا سكر")
+          [-1.15, 1.15].forEach((offsetX, idx) => {
+            const singleMug = new THREE.Group();
+            singleMug.position.x = offsetX;
+
+            const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.82, 0.8, 1.85, 48), mugMat);
+            const innerTop = new THREE.Mesh(new THREE.CylinderGeometry(0.74, 0.74, 1.87, 48), innerMat);
+            const handle = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.09, 16, 36, Math.PI), handleMat);
+            handle.rotation.z = idx === 0 ? Math.PI / 2 : -Math.PI / 2;
+            handle.position.set(idx === 0 ? -0.8 : 0.8, 0, 0);
+
+            singleMug.add(cyl, innerTop, handle);
+            productGroup.add(singleMug);
+          });
+        } else {
+          const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.92, 2.15, 48), mugMat);
+          const innerTop = new THREE.Mesh(new THREE.CylinderGeometry(0.86, 0.86, 2.17, 48), innerMat);
+          const handle = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.11, 16, 36, Math.PI), handleMat);
+          handle.rotation.z = -Math.PI / 2;
+          handle.position.set(0.92, 0, 0);
+
+          productGroup.add(cyl, innerTop, handle);
+        }
+      }
+
+      // --- 5. 3D HINGED LOCKET & PHOTO NECKLACE ---
+      else if (product.type3D === 'locket') {
+        const isHingedLocket = product.designVariant === 'locket_round';
+        const metalColor = selectedColor === 'white' ? 0xe2e8f0 : 0xd4af37;
+        const metalMat = new THREE.MeshStandardMaterial({
+          color: metalColor,
+          metalness: 0.88,
+          roughness: 0.2
+        });
+
+        // Necklace Chain Torus
+        const chain = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.035, 12, 64, Math.PI * 1.45), metalMat);
+        chain.position.set(0, 1.55, 0);
+        chain.rotation.z = -Math.PI * 0.22;
+        productGroup.add(chain);
+
+        if (isHingedLocket) {
+          actionWrap.classList.remove('hidden');
+          actionLabel.textContent = 'افتح الدلاية لرؤية الصورة بالداخل';
+
+          // Base locket housing with inner photo
+          const baseCylinder = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.14, 48), metalMat);
+          baseCylinder.rotation.x = Math.PI / 2;
+          baseCylinder.position.y = -0.35;
+
+          // Inner Photo Canvas
+          const innerCanvas = document.createElement('canvas');
+          innerCanvas.width = 512;
+          innerCanvas.height = 512;
+          const ictx = innerCanvas.getContext('2d');
+          ictx.fillStyle = '#FFFBEB';
+          ictx.fillRect(0, 0, 512, 512);
+          if (uploadedUserImage) {
+            drawCircularImage(ictx, uploadedUserImage, 256, 256, 240);
+          } else {
+            drawFilledHeart(ictx, 256, 155, 165, '#E11D48');
+            ictx.fillStyle = '#1E293B';
+            ictx.font = 'bold 34px Cairo, sans-serif';
+            ictx.textAlign = 'center';
+            ictx.fillText('ارفع صورتك لتظهر هنا', 256, 415);
+          }
+          const innerTex = new THREE.CanvasTexture(innerCanvas);
+          const photoDisc = new THREE.Mesh(
+            new THREE.CircleGeometry(0.86, 48),
+            new THREE.MeshBasicMaterial({ map: innerTex })
+          );
+          photoDisc.position.set(0, -0.35, 0.08);
+
+          // Hinged Engraved Cover
+          locketHingeGroup = new THREE.Group();
+          locketHingeGroup.position.set(-0.92, -0.35, 0.09);
+
+          const coverMat = new THREE.MeshStandardMaterial({
+            map: artTexture,
+            metalness: 0.65,
+            roughness: 0.25
+          });
+          const coverDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.08, 48), coverMat);
+          coverDisc.rotation.x = Math.PI / 2;
+          coverDisc.position.set(0.92, 0, 0.04);
+
+          locketHingeGroup.add(coverDisc);
+          productGroup.add(baseCylinder, photoDisc, locketHingeGroup);
+        } else {
+          // Rectangular Gold-Framed Photo Pendant
+          const pendantMat = new THREE.MeshStandardMaterial({ map: artTexture, roughness: 0.25 });
+          const pendant = new THREE.Mesh(new THREE.BoxGeometry(1.35, 1.85, 0.1), pendantMat);
+          pendant.position.y = -0.45;
+          const border = new THREE.Mesh(new THREE.BoxGeometry(1.48, 1.98, 0.08), metalMat);
+          border.position.y = -0.45;
+          productGroup.add(border, pendant);
+        }
+      }
+
+      // --- 6. 3D COUPLES KEYCHAINS ---
+      else if (product.type3D === 'keychain') {
+        const silverMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.2 });
+        const tagMat = new THREE.MeshStandardMaterial({ map: artTexture, roughness: 0.25 });
+
+        const isDual = product.designVariant !== 'kc_date';
+        const offsets = isDual ? [-0.72, 0.72] : [0];
+
+        offsets.forEach((ox) => {
+          const singleGroup = new THREE.Group();
+          singleGroup.position.x = ox;
+
+          // Keyring Torus
+          const ring = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.04, 16, 36), silverMat);
+          ring.position.y = 1.15;
+
+          // Chain link
+          const link = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.35, 12), silverMat);
+          link.position.y = 0.75;
+
+          // Acrylic / Wood Pendant Tag
+          const tag = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.55, 0.1), tagMat);
+          tag.position.y = -0.15;
+
+          singleGroup.add(ring, link, tag);
+          productGroup.add(singleGroup);
+        });
+      }
+
+      // --- 7. 3D BABY WELCOME LUXURY BOX ---
+      else if (product.type3D === 'baby') {
+        const boxMat = new THREE.MeshStandardMaterial({ map: artTexture, roughness: 0.5 });
+        const lidMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.7, roughness: 0.25 });
+
+        const box = new THREE.Mesh(new THREE.BoxGeometry(2.5, 2.7, 0.45), boxMat);
+        const rim = new THREE.Mesh(new THREE.BoxGeometry(2.58, 2.78, 0.12), lidMat);
+        rim.position.z = -0.2;
+
+        productGroup.add(rim, box);
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. 3D MODAL CONTROLS & INTERACTIONS
+    // -----------------------------------------------------------------------
+    function open3DStudio(productId) {
+      const product = PRODUCTS.find(p => p.id === productId);
+      if (!product) return;
+      currentProduct = product;
+      uploadedUserImage = null;
+
+      // Populate Modal Info
+      const catObj = CATEGORIES.find(c => c.id === product.category);
+      document.getElementById('modalCategoryBadge').textContent = catObj ? catObj.name : '';
+      document.getElementById('modalProductTitle').textContent = product.title;
+      document.getElementById('modalProductDesc').textContent = product.desc;
+      document.getElementById('modalProductPrice').textContent = getProductPriceText(product.id);
+
+      document.getElementById('customTextInput').value = product.defaultText;
+      document.getElementById('customDateInput').value = product.defaultDate || '';
+      document.getElementById('customColorSelect').value = 'default';
+      document.getElementById('uploadFileName').textContent = 'اختر صورة من جهازك أو موبايلك';
+      document.getElementById('customPhotoInput').value = '';
+
+      // Show Modal
+      const modal = document.getElementById('studioModal');
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+
+      initThreeJS();
+      setTimeout(() => {
+        onWindowResize();
+        resetCamera3D();
+        build3DProductMesh(product);
+      }, 50);
+    }
+
+    function close3DStudio() {
+      document.getElementById('studioModal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function updateLive3DTexture() {
+      if (!currentProduct) return;
+      build3DProductMesh(currentProduct);
+    }
+
+    function updateLive3DMaterial() {
+      if (!currentProduct) return;
+      build3DProductMesh(currentProduct);
+    }
+
+    function handlePhotoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      document.getElementById('uploadFileName').textContent = file.name;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          uploadedUserImage = img;
+          if (currentProduct) {
+            build3DProductMesh(currentProduct);
+            // Automatically open locket if user uploads photo to locket!
+            if (currentProduct.designVariant === 'locket_round' && !specialActionState) {
+              triggerSpecial3DAction();
+            }
+          }
+          showToast('تم تطبيق صورتك على المجسم 3D بنجاح!');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function toggleAutoRotate() {
+      autoRotateEnabled = !autoRotateEnabled;
+      const btn = document.getElementById('autoRotateBtn');
+      if (autoRotateEnabled) {
+        btn.classList.add('bg-brand-gold', 'text-brand-dark');
+        btn.classList.remove('bg-slate-800', 'text-slate-200');
+        btn.innerHTML = '<i class="fa-solid fa-rotate"></i><span>دوران تلقائي: مفعل</span>';
+      } else {
+        btn.classList.remove('bg-brand-gold', 'text-brand-dark');
+        btn.classList.add('bg-slate-800', 'text-slate-200');
+        btn.innerHTML = '<i class="fa-solid fa-pause"></i><span>دوران تلقائي: متوقف</span>';
+      }
+    }
+
+    function resetCamera3D() {
+      if (!camera || !controls) return;
+      camera.position.set(0, 0.35, 6.0);
+      controls.target.set(0, 0, 0);
+      controls.update();
+    }
+
+    function triggerSpecial3DAction() {
+      if (!currentProduct) return;
+      specialActionState = !specialActionState;
+
+      if (currentProduct.designVariant === 'locket_round') {
+        autoRotateEnabled = false;
+        toggleAutoRotate();
+        if (autoRotateEnabled) toggleAutoRotate(); // ensure paused so user sees inside
+        camera.position.set(0, -0.2, 4.4);
+        targetLocketAngle = specialActionState ? -Math.PI * 0.72 : 0;
+        document.getElementById('special3DActionLabel').textContent = specialActionState
+          ? 'أغلق الدلاية'
+          : 'افتح الدلاية لرؤية الصورة بالداخل';
+      } else if (currentProduct.type3D === 'wallet') {
+        autoRotateEnabled = false;
+        if (autoRotateEnabled) toggleAutoRotate();
+        camera.position.set(specialActionState ? 2.5 : -2.5, 0.4, 5.2);
+      }
+    }
+
+    function orderViaWhatsApp() {
+      if (!currentProduct) return;
+      const textVal = document.getElementById('customTextInput').value.trim() || currentProduct.defaultText;
+      const dateVal = document.getElementById('customDateInput').value.trim();
+      const colorMap = {
+        default: 'الافتراضي للتصميم',
+        black: 'أسود ملكي',
+        white: 'أبيض ناصع',
+        gold: 'ذهبي فاخر',
+        brown: 'بني هافان'
+      };
+      const colorVal = colorMap[document.getElementById('customColorSelect').value] || 'الافتراضي';
+      const priceVal = getProductPriceText(currentProduct.id);
+
+      let msg = `أهلاً أثر جاليري ✨\nحابب أطلب التصميم ده بعد معاينته 3D:\n\n`;
+      msg += `🎁 *المنتج:* ${currentProduct.title}\n`;
+      msg += `✍️ *الاسم / العبارة:* ${textVal}\n`;
+      if (dateVal) msg += `📅 *التاريخ:* ${dateVal}\n`;
+      msg += `🎨 *اللون / الخامة:* ${colorVal}\n`;
+      if (uploadedUserImage) msg += `📸 *مرفق صورة شخصية للطباعة*\n`;
+      msg += `💰 *السعر بالكتالوج:* ${priceVal}\n`;
+
+      const url = `https://wa.me/201153446099?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank', 'noopener');
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. PRICE MANAGER PANEL LOGIC
+    // -----------------------------------------------------------------------
+    function openPriceManager() {
+      const container = document.getElementById('priceListContainer');
+      container.innerHTML = PRODUCTS.map(p => `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-900/90 border border-slate-800">
+          <div class="flex-1 min-w-0">
+            <h4 class="text-xs sm:text-sm font-bold text-white truncate">${p.title}</h4>
+            <span class="text-[11px] text-slate-400">${p.badge}</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <input type="text" data-price-id="${p.id}" value="${savedPrices[p.id] || ''}" placeholder="السعر" class="w-24 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-brand-gold focus:outline-none text-sm text-center text-brand-gold font-bold" />
+            <span class="text-xs text-slate-400">ج.م</span>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('priceModal').classList.remove('hidden');
+    }
+
+    function closePriceManager() {
+      document.getElementById('priceModal').classList.add('hidden');
+    }
+
+    function saveAllPrices() {
+      const inputs = document.querySelectorAll('[data-price-id]');
+      inputs.forEach(inp => {
+        const id = inp.getAttribute('data-price-id');
+        const val = inp.value.trim();
+        if (val) {
+          savedPrices[id] = val;
+        } else {
+          delete savedPrices[id];
+        }
+      });
+      localStorage.setItem('athar_gallery_prices', JSON.stringify(savedPrices));
+      closePriceManager();
+      filterProducts();
+      if (currentProduct) {
+        document.getElementById('modalProductPrice').textContent = getProductPriceText(currentProduct.id);
+      }
+      showToast('تم حفظ الأسعار وتحديث المعرض بنجاح!');
+    }
+
+    function resetAllPrices() {
+      savedPrices = {};
+      localStorage.removeItem('athar_gallery_prices');
+      openPriceManager();
+      filterProducts();
+      showToast('تم مسح الأسعار المحفوظة');
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastMessage').textContent = msg;
+      box.classList.remove('hidden');
+      setTimeout(() => {
+        box.classList.add('hidden');
+      }, 3000);
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. INITIALIZATION ON WINDOW LOAD
+    // -----------------------------------------------------------------------
+    // 8. PWA APP INSTALLATION & INITIALIZATION ON WINDOW LOAD
+    // -----------------------------------------------------------------------
+    let deferredInstallPrompt = null;
+
+    function setupPWAAppManifest() {
+      // Dynamic SVG Icon encoded cleanly for Manifest & Apple Touch Icon
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F3E5AB"/><stop offset="50%" stop-color="#D4AF37"/><stop offset="100%" stop-color="#AA821A"/></linearGradient></defs><rect width="512" height="512" rx="110" fill="#0B1120"/><rect x="24" y="24" width="464" height="464" rx="92" fill="none" stroke="url(#g)" stroke-width="14"/><text x="256" y="285" font-family="sans-serif" font-weight="900" font-size="145" fill="url(#g)" text-anchor="middle">أثر</text><text x="256" y="375" font-family="sans-serif" font-weight="700" font-size="44" fill="#F8FAFC" text-anchor="middle">ATHAR 3D</text></svg>`;
+      const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+
+      const appleIcon = document.createElement('link');
+      appleIcon.rel = 'apple-touch-icon';
+      appleIcon.href = iconUrl;
+      document.head.appendChild(appleIcon);
+
+      const manifest = {
+        name: 'أثر جاليري | Athar Gallery 3D',
+        short_name: 'أثر جاليري',
+        description: 'معرض هدايا تفاعلي بتقنية العرض ثلاثي الأبعاد 3D',
+        start_url: window.location.href,
+        display: 'standalone',
+        background_color: '#0B1120',
+        theme_color: '#0B1120',
+        dir: 'rtl',
+        lang: 'ar',
+        icons: [
+          { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+          { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+        ]
+      };
+
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      const manifestLink = document.createElement('link');
+      manifestLink.rel = 'manifest';
+      manifestLink.href = URL.createObjectURL(blob);
+      document.head.appendChild(manifestLink);
+
+      // Register lightweight inline Service Worker when hosted over HTTPS (e.g. GitHub Pages)
+      if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
+        const swCode = `
+          self.addEventListener('install', (e) => self.skipWaiting());
+          self.addEventListener('activate', (e) => e.waitUntil(clients.claim()));
+          self.addEventListener('fetch', (e) => {
+            e.respondWith(fetch(e.request).catch(() => new Response('Offline')));
+          });
+        `;
+        try {
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+        } catch (err) {}
+      }
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    async function triggerInstallApp() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice.outcome === 'accepted') {
+          showToast('جاري تثبيت تطبيق أثر جاليري على هاتفك!');
+        }
+        deferredInstallPrompt = null;
+      } else {
+        document.getElementById('installGuideModal').classList.remove('hidden');
+      }
+    }
+
+    function closeInstallGuideModal() {
+      document.getElementById('installGuideModal').classList.add('hidden');
+    }
+
+    window.onload = function () {
+      setupPWAAppManifest();
+
+      // Populate Hero Preview Card with Nikah White Frame artwork
+      const heroProduct = PRODUCTS.find(p => p.id === 'frame_nikah');
+      if (heroProduct) {
+        const c = renderDesignToCanvas(heroProduct);
+        const img = document.createElement('img');
+        img.src = c.toDataURL('image/jpeg', 0.9);
+        img.alt = heroProduct.title;
+        img.className = 'max-h-full max-w-full object-contain rounded-xl shadow-2xl group-hover:scale-105 transition-transform duration-500';
+        document.getElementById('heroPreviewArt').appendChild(img);
+      }
+
+      renderCategories();
+      hydrateSavedProductImages(() => {
+        filterProducts();
+      });
+    };
+  </script>
+</body>
+</html>
