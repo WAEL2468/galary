@@ -1,0 +1,16 @@
+{
+  "name": "أثر جاليري | Athar Gallery 3D",
+  "short_name": "أثر جاليري",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0B1120",
+  "theme_color": "#0B1120",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/4213/4213958.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
